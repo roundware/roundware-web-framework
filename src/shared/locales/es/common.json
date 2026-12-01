@@ -1,0 +1,47 @@
+{
+	"ok": "Aceptar",
+	"cancel": "Cancelar",
+	"close": "Cerrar",
+	"back": "Atrás",
+	"next": "Siguiente",
+	"submit": "Enviar",
+	"continue": "Continuar",
+	"delete": "Eliminar",
+	"tryAgain": "Reintentar",
+	"gotIt": "¡Entendido!",
+	"listen": "Escuchar",
+	"home": "Inicio",
+	"uploading": "Subiendo…",
+	"share": "Compartir",
+	"loading": "Cargando…",
+	"warning": "Aviso",
+	"note": "Nota",
+	"block": "Bloquear",
+	"allow": "Permitir",
+	"help": "Ayuda",
+	"info": "Información",
+	"camera": {
+		"take": "Tomar foto",
+		"retake": "Repetir",
+		"use": "Usar foto",
+		"chooseFile": "Elegir un archivo",
+		"unavailable": "No se puede usar la cámara aquí. Elige un archivo."
+	},
+	"play": "Reproducir",
+	"pause": "Pausa",
+	"position": "Posición",
+	"privacyNote": {
+		"text": "Roundware aloja este proyecto.",
+		"link": "Política de privacidad de Roundware"
+	},
+	"analytics": {
+		"title": "Recuento de visitas",
+		"ask": "Este proyecto cuenta sus visitas con Google Analytics, que usa cookies e informa a Google de tu visita. ¿Te parece bien?",
+		"yes": "Permitir",
+		"no": "No, gracias",
+		"allowed": "Este proyecto cuenta tus visitas con Google Analytics.",
+		"declined": "Este proyecto no cuenta tus visitas.",
+		"change": "Cambiar"
+	},
+	"madeWithRoundware": "Hecho con Roundware"
+}

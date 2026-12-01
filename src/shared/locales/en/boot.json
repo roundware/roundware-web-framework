@@ -1,0 +1,14 @@
+{
+	"comingSoonTitle": "Coming soon",
+	"comingSoonBody": "This experience hasn't been published yet. Check back soon.",
+	"unavailableTitle": "Not available",
+	"unavailableBody": "This test site is switched off.",
+	"offlineTitle": "Back soon",
+	"offlineBody": "This experience is offline for now. Check back soon.",
+	"closedTitle": "This project has closed",
+	"closedBody": "Thank you to everyone who listened and took part.",
+	"errorTitle": "Unable to load",
+	"errorBody": "We couldn't load this experience. Please try again later.",
+	"testSite": "Test site",
+	"testSiteHint": "Changes show here first. Participants see the live site."
+}

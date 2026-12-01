@@ -1,0 +1,84 @@
+{
+	"contributionsPaused": {
+		"title": "投稿已暂停",
+		"notTaking": "这个项目目前不接收新的录音。",
+		"stillListen": "已有的所有录音你仍然可以随意收听。"
+	},
+	"legalAgreement": {
+		"title": "同意书",
+		"agree": "我同意",
+		"goBack": "返回"
+	},
+	"tagSelect": {
+		"selectAnOption": "请选择一个选项！",
+		"chooseSeveral": "可多选"
+	},
+	"location": {
+		"header": "你今天在哪里录音？",
+		"useMyLocation": "使用我的位置",
+		"streetMap": "街道地图",
+		"searchLabel": "输入以选择位置",
+		"noResults": "未找到结果",
+		"geocoderFailed": "地理编码失败，原因：{{status}}"
+	},
+	"createRecording": {
+		"leavePrompt": {
+			"message": "确定不提交录音就离开吗？离开后，你的录音将被删除。",
+			"stay": "保留录音",
+			"leave": "删除录音",
+			"title": "不提交就离开？"
+		},
+		"tapToRecord": "点击录音",
+		"tapToUpload": "点击上传音频",
+		"tapToStop": "点击停止",
+		"interruptedDialog": {
+			"title": "录音被中断",
+			"body": "你的录音被手机上的其他事件打断了（来电、屏幕关闭等），所以已停止。到那时为止录下的内容已保留：先听一听，再重新录制或继续。"
+		},
+		"deleteDialog": {
+			"question": "重新录制？",
+			"keep": "保留",
+			"delete": "删除",
+			"body": "这会删除你刚录好的录音。"
+		},
+		"noLocation": "无法获取经纬度！",
+		"uploading": "正在上传你的投稿！上传完成前请不要关闭此页面。",
+		"thankYouTitle": "谢谢！",
+		"thankYouBody": "你的录音已加入项目。感谢参与！",
+		"createNew": "再录一段",
+		"resettingIn_one": "{{count}} 秒后重置……",
+		"resettingIn_other": "{{count}} 秒后重置……",
+		"upTo": "最长 {{time}}",
+		"orUpload": "或上传文件",
+		"recordAgain": "重新录制"
+	},
+	"micNotAccessible": {
+		"title": "无法使用麦克风",
+		"message": "我们目前无法访问你的麦克风"
+	},
+	"additionalMedia": {
+		"add": "添加",
+		"addMedia": "添加媒体",
+		"addPhoto": "添加照片",
+		"addText": "添加文字",
+		"textPlaceholder": "点击输入文字！",
+		"photo": "照片",
+		"text": "文字",
+		"heading": "添加到你的录音（可选）"
+	},
+	"contactInfo": {
+		"title": "联系信息",
+		"firstName": "名",
+		"lastName": "姓",
+		"email": "电子邮箱",
+		"short": "联系方式"
+	},
+	"levelMeter": {
+		"tooQuiet": "说话再大声一点！",
+		"gettingThere": "快好了……",
+		"good": "音量不错！",
+		"perfect": "完美！",
+		"gettingLoud": "有点大声了……",
+		"tooLoud": "离麦克风远一点！"
+	}
+}

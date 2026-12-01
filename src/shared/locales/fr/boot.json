@@ -1,0 +1,14 @@
+{
+	"comingSoonTitle": "Bientôt disponible",
+	"comingSoonBody": "Cette expérience n’a pas encore été publiée. Reviens bientôt.",
+	"unavailableTitle": "Indisponible",
+	"unavailableBody": "Ce site de test est désactivé.",
+	"offlineTitle": "Bientôt de retour",
+	"offlineBody": "Cette expérience est hors ligne pour le moment. Reviens bientôt.",
+	"closedTitle": "Ce projet est terminé",
+	"closedBody": "Merci à toutes celles et ceux qui ont écouté et participé.",
+	"errorTitle": "Chargement impossible",
+	"errorBody": "Nous n’avons pas pu charger cette expérience. Réessaie plus tard.",
+	"testSite": "Site de test",
+	"testSiteHint": "Les modifications apparaissent ici d’abord. Les participants voient le site en ligne."
+}

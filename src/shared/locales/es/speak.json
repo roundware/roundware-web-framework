@@ -1,0 +1,85 @@
+{
+	"contributionsPaused": {
+		"title": "Las contribuciones están en pausa",
+		"notTaking": "Este proyecto no está recibiendo grabaciones nuevas en este momento.",
+		"stillListen": "Todo lo que ya está aquí sigue disponible para que lo escuches."
+	},
+	"legalAgreement": {
+		"title": "Acuerdo de consentimiento",
+		"agree": "ACEPTO",
+		"goBack": "Regresar"
+	},
+	"tagSelect": {
+		"selectAnOption": "¡Selecciona una opción!",
+		"chooseSeveral": "Elige todas las que correspondan"
+	},
+	"location": {
+		"header": "¿Desde dónde grabas hoy?",
+		"useMyLocation": "Usar mi ubicación",
+		"streetMap": "Mapa de calles",
+		"searchLabel": "Escribe para elegir una ubicación",
+		"noResults": "No se encontraron resultados",
+		"geocoderFailed": "El geocodificador falló por: {{status}}"
+	},
+	"createRecording": {
+		"leavePrompt": {
+			"message": "¿Seguro que quieres salir sin enviar tu grabación? Si lo haces, tu grabación se eliminará.",
+			"stay": "Conservar grabación",
+			"leave": "Eliminar grabación",
+			"title": "¿Salir sin enviar?"
+		},
+		"tapToRecord": "Toca para grabar",
+		"tapToUpload": "Toca para subir audio",
+		"tapToStop": "Toca para detener",
+		"interruptedDialog": {
+			"title": "Grabación interrumpida",
+			"body": "Tu grabación se interrumpió por otra cosa en tu teléfono (una llamada, la pantalla que se apaga, etc.), así que se detuvo. Lo grabado hasta entonces se conserva: escúchalo y luego vuelve a grabar o continúa."
+		},
+		"deleteDialog": {
+			"question": "¿Grabar de nuevo?",
+			"keep": "Conservarla",
+			"delete": "Borrarla",
+			"body": "Se borrará la grabación que acabas de hacer."
+		},
+		"noLocation": "¡No se pudo obtener la latitud y la longitud!",
+		"uploading": "¡Estamos subiendo tu contribución! Mantén esta página abierta hasta que terminemos.",
+		"thankYouTitle": "¡Gracias!",
+		"thankYouBody": "Tu grabación ya forma parte del proyecto. ¡Gracias por participar!",
+		"createNew": "Grabar otra",
+		"resettingIn_one": "Reiniciando en {{count}} segundo...",
+		"resettingIn_other": "Reiniciando en {{count}} segundos...",
+		"resettingIn_many": "Reiniciando en {{count}} segundos...",
+		"upTo": "Hasta {{time}}",
+		"orUpload": "o sube un archivo",
+		"recordAgain": "Grabar de nuevo"
+	},
+	"micNotAccessible": {
+		"title": "Micrófono no disponible",
+		"message": "No podemos acceder a tu micrófono en este momento"
+	},
+	"additionalMedia": {
+		"add": "Agregar",
+		"addMedia": "Agregar contenido",
+		"addPhoto": "Agregar foto",
+		"addText": "Agregar texto",
+		"textPlaceholder": "¡Toca o haz clic para escribir!",
+		"photo": "Foto",
+		"text": "Texto",
+		"heading": "Añadir a tu grabación (opcional)"
+	},
+	"contactInfo": {
+		"title": "Información de contacto",
+		"firstName": "Nombre",
+		"lastName": "Apellido",
+		"email": "Correo electrónico",
+		"short": "Contacto"
+	},
+	"levelMeter": {
+		"tooQuiet": "¡Habla un poco más fuerte!",
+		"gettingThere": "Ya casi...",
+		"good": "¡Buen nivel!",
+		"perfect": "¡Perfecto!",
+		"gettingLoud": "Está subiendo mucho...",
+		"tooLoud": "¡Aléjate un poco del micrófono!"
+	}
+}

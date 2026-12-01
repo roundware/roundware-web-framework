@@ -1,0 +1,47 @@
+{
+	"ok": "确定",
+	"cancel": "取消",
+	"close": "关闭",
+	"back": "返回",
+	"next": "下一步",
+	"submit": "提交",
+	"continue": "继续",
+	"delete": "删除",
+	"tryAgain": "重试",
+	"gotIt": "知道了！",
+	"listen": "收听",
+	"home": "首页",
+	"uploading": "正在上传…",
+	"share": "分享",
+	"loading": "加载中…",
+	"warning": "警告",
+	"note": "提示",
+	"block": "屏蔽",
+	"allow": "允许",
+	"help": "帮助",
+	"info": "信息",
+	"camera": {
+		"take": "拍照",
+		"retake": "重拍",
+		"use": "使用照片",
+		"chooseFile": "选择文件",
+		"unavailable": "此处无法使用相机。请选择文件。"
+	},
+	"play": "播放",
+	"pause": "暂停",
+	"position": "进度",
+	"privacyNote": {
+		"text": "本项目由 Roundware 托管。",
+		"link": "Roundware 隐私政策"
+	},
+	"analytics": {
+		"title": "访问统计",
+		"ask": "本项目使用 Google Analytics 统计访问量，它会使用 Cookie 并将你的访问告知 Google。可以吗？",
+		"yes": "允许",
+		"no": "不用了",
+		"allowed": "本项目使用 Google Analytics 统计你的访问。",
+		"declined": "本项目不统计你的访问。",
+		"change": "更改"
+	},
+	"madeWithRoundware": "使用 Roundware 制作"
+}

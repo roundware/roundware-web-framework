@@ -1,0 +1,85 @@
+{
+	"contributionsPaused": {
+		"title": "Les contributions sont en pause",
+		"notTaking": "Ce projet n’accepte pas de nouveaux enregistrements pour le moment.",
+		"stillListen": "Tu peux toujours écouter tout ce qui est déjà là."
+	},
+	"legalAgreement": {
+		"title": "Accord de consentement",
+		"agree": "J’ACCEPTE",
+		"goBack": "Retour"
+	},
+	"tagSelect": {
+		"selectAnOption": "Choisis une option !",
+		"chooseSeveral": "Choisis toutes les réponses qui conviennent"
+	},
+	"location": {
+		"header": "D’où enregistres-tu aujourd’hui ?",
+		"useMyLocation": "Utiliser ma position",
+		"streetMap": "Plan des rues",
+		"searchLabel": "Écris pour choisir un lieu",
+		"noResults": "Aucun résultat",
+		"geocoderFailed": "Échec du géocodeur : {{status}}"
+	},
+	"createRecording": {
+		"leavePrompt": {
+			"message": "Tu veux vraiment partir sans envoyer ton enregistrement ? Si tu pars, ton enregistrement sera supprimé.",
+			"stay": "Garder l’enregistrement",
+			"leave": "Supprimer l’enregistrement",
+			"title": "Partir sans envoyer ?"
+		},
+		"tapToRecord": "Touche pour enregistrer",
+		"tapToUpload": "Touche pour importer un fichier audio",
+		"tapToStop": "Touche pour arrêter",
+		"interruptedDialog": {
+			"title": "Enregistrement interrompu",
+			"body": "Ton enregistrement a été interrompu par autre chose sur ton téléphone (un appel, l’écran qui s’éteint, etc.), il s’est donc arrêté. Ce qui a été enregistré jusque-là est conservé : écoute-le, puis enregistre à nouveau ou continue."
+		},
+		"deleteDialog": {
+			"question": "Réenregistrer ?",
+			"keep": "Le garder",
+			"delete": "Le supprimer",
+			"body": "L’enregistrement que vous venez de faire sera supprimé."
+		},
+		"noLocation": "Impossible d’obtenir la latitude et la longitude !",
+		"uploading": "Ta contribution est en cours d’envoi ! Garde cette page ouverte jusqu’à la fin de l’envoi.",
+		"thankYouTitle": "Merci !",
+		"thankYouBody": "Ton enregistrement fait maintenant partie du projet. Merci d'avoir participé !",
+		"createNew": "Enregistrer encore",
+		"resettingIn_one": "Réinitialisation dans {{count}} seconde...",
+		"resettingIn_many": "Réinitialisation dans {{count}} secondes...",
+		"resettingIn_other": "Réinitialisation dans {{count}} secondes...",
+		"upTo": "Jusqu’à {{time}}",
+		"orUpload": "ou importer un fichier",
+		"recordAgain": "Réenregistrer"
+	},
+	"micNotAccessible": {
+		"title": "Micro inaccessible",
+		"message": "Nous ne pouvons pas accéder à ton micro pour le moment"
+	},
+	"additionalMedia": {
+		"add": "Ajouter",
+		"addMedia": "Ajouter un média",
+		"addPhoto": "Ajouter une photo",
+		"addText": "Ajouter du texte",
+		"textPlaceholder": "Touche ou clique pour écrire !",
+		"photo": "Photo",
+		"text": "Texte",
+		"heading": "Ajouter à votre enregistrement (facultatif)"
+	},
+	"contactInfo": {
+		"title": "Coordonnées",
+		"firstName": "Prénom",
+		"lastName": "Nom",
+		"email": "E-mail",
+		"short": "Contact"
+	},
+	"levelMeter": {
+		"tooQuiet": "Parle un peu plus fort !",
+		"gettingThere": "Presque...",
+		"good": "Bon niveau !",
+		"perfect": "Parfait !",
+		"gettingLoud": "Ça devient fort...",
+		"tooLoud": "Éloigne-toi un peu du micro !"
+	}
+}

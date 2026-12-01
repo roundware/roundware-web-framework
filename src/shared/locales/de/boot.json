@@ -1,0 +1,14 @@
+{
+	"comingSoonTitle": "Demnächst verfügbar",
+	"comingSoonBody": "Dieses Erlebnis wurde noch nicht veröffentlicht. Schau bald wieder vorbei.",
+	"unavailableTitle": "Nicht verfügbar",
+	"unavailableBody": "Diese Testseite ist ausgeschaltet.",
+	"offlineTitle": "Bald wieder da",
+	"offlineBody": "Dieses Erlebnis ist gerade offline. Schau bald wieder vorbei.",
+	"closedTitle": "Dieses Projekt ist beendet",
+	"closedBody": "Danke an alle, die zugehört und mitgemacht haben.",
+	"errorTitle": "Laden nicht möglich",
+	"errorBody": "Wir konnten dieses Erlebnis nicht laden. Bitte versuch es später noch einmal.",
+	"testSite": "Testseite",
+	"testSiteHint": "Änderungen erscheinen zuerst hier. Teilnehmende sehen die Live-Seite."
+}

@@ -1,0 +1,13 @@
+{
+	"pageTitle": "Compartido desde {{project}}",
+	"listenToMore": "Escuchar más",
+	"addYourVoice": "Añade tu voz",
+	"recorded": "Grabado el {{date}}",
+	"taken": "Tomada el {{date}}",
+	"written": "Escrito el {{date}}",
+	"pending": "Esta contribución está pendiente de revisión. Aparecerá aquí cuando se apruebe; mientras tanto, escucha el resto del proyecto.",
+	"notFound": "No encontramos esta contribución. Puede que se haya eliminado.",
+	"loading": "Cargando…",
+	"about": "Acerca de {{project}}",
+	"noAudio": "Tu navegador no puede reproducir esta grabación."
+}

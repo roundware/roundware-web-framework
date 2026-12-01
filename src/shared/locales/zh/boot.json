@@ -1,0 +1,14 @@
+{
+	"comingSoonTitle": "即将上线",
+	"comingSoonBody": "这个作品还没有发布，请稍后再来看看。",
+	"unavailableTitle": "暂不可用",
+	"unavailableBody": "此测试网站已关闭。",
+	"offlineTitle": "即将回来",
+	"offlineBody": "这个作品暂时下线了，请稍后再来看看。",
+	"closedTitle": "这个项目已结束",
+	"closedBody": "感谢每一位聆听和参与的人。",
+	"errorTitle": "无法加载",
+	"errorBody": "我们没能加载这个作品，请稍后再试。",
+	"testSite": "测试站点",
+	"testSiteHint": "修改会先显示在这里。参与者看到的是正式站点。"
+}
