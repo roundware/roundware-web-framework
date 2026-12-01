@@ -1,5 +1,5 @@
 import { silenceAudioBase64 } from "../utils";
-import { NativeAudioElement } from "./NativeAudioElement";
+import { fileSourceStats, NativeAudioElement } from "./NativeAudioElement";
 
 class FakeSource {
   buffer: any;
@@ -297,5 +297,17 @@ describe("NativeAudioElement, streaming", () => {
     el.src = "https://x/b.mp3";
     expect(FakeFile.made[0].disposed).toBe(true);
     expect(FakeFile.made[1].disposed).toBe(false);
+  });
+
+  describe("counting streams", () => {
+    it("counts streams opened and released", () => {
+      const { ctx } = streamingContext();
+      const el = new NativeAudioElement(ctx, { FileSourceNode: FakeFile as any });
+      const { opened, released } = fileSourceStats;
+      el.src = "https://x/a.mp3";
+      el.src = "https://x/b.mp3";
+      expect(fileSourceStats.opened).toBe(opened + 2);
+      expect(fileSourceStats.released).toBe(released + 1);
+    });
   });
 });

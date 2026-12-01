@@ -22,7 +22,7 @@ import { FileSourceNodeClass, NativeAudioElement } from "./NativeAudioElement";
 import { createNativeGeolocation, LocationModule } from "./nativeGeolocation";
 
 export { defineLocationTask, LOCATION_TASK } from "./nativeGeolocation";
-export { NativeAudioElement, nativeAudioStatus } from "./NativeAudioElement";
+export { NativeAudioElement, nativeAudioStatus, fileSourceStats } from "./NativeAudioElement";
 export { connectNowPlaying } from "./nowPlaying";
 export type { NowPlaying, NowPlayingInfo, PlaybackNotificationLike } from "./nowPlaying";
 

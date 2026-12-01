@@ -65,6 +65,31 @@ export type NativeAudioOptions = {
  *  one per playlist track and speaker, reused as `src` changes. */
 const made = new Set<NativeAudioElement>();
 
+/** File sources opened, released by us, and collected by JavaScript: the
+ *  library frees a source's memory only once it's collected. */
+export const fileSourceStats = { opened: 0, released: 0, collected: 0 };
+const Registry = (globalThis as any).FinalizationRegistry;
+const collected: { register(target: object, value: number): void } | null =
+  typeof Registry === "function"
+    ? new Registry(() => {
+        fileSourceStats.collected++;
+      })
+    : null;
+
+/** The library frees a released file source only once JavaScript collects
+ *  its handle, and it tells JavaScript each one holds a few KB when it holds
+ *  about 4 MB (decoded frames, docs/039), so collections come far too late.
+ *  After a release, ask for one: batched, and skipped where gc isn't exposed. */
+let collectTimer: ReturnType<typeof setTimeout> | null = null;
+function collectSoon() {
+  const gc = (globalThis as any).gc;
+  if (typeof gc !== "function" || collectTimer) return;
+  collectTimer = setTimeout(() => {
+    collectTimer = null;
+    gc();
+  }, 1000);
+}
+
 /** What each element is doing now: for test logs, e.g. during an interruption. */
 export function nativeAudioStatus(): { name: string; paused: boolean; time: number; duration: number }[] {
   return [...made]
@@ -300,6 +325,8 @@ export class NativeAudioElement {
       return false;
     }
     if (!node) return false; // a format the build can't open
+    fileSourceStats.opened++;
+    collected?.register(node as object, 0);
     const file = new FileSourceNode(this.ctx, node);
     const { duration } = file.attach({ loop: this._loop, onEnded: () => this.fileEnded(file) });
     file.connect(this.output);
@@ -345,6 +372,7 @@ export class NativeAudioElement {
     const file = this.file;
     this.file = null;
     if (!file) return;
+    fileSourceStats.released++;
     try {
       file.pause();
     } catch {}
@@ -352,6 +380,7 @@ export class NativeAudioElement {
       file.disconnect();
     } catch {}
     file.dispose();
+    collectSoon();
   }
 
   private startSource() {
