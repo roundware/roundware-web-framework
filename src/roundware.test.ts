@@ -984,6 +984,72 @@ describe('Roundware', () => {
     });
   });
 
+  describe('refreshSpeakers', () => {
+    const speaker = (id: number, more: Partial<ISpeakerData> = {}): ISpeakerData => ({
+      id,
+      max_volume: 1,
+      min_volume: 0,
+      attenuation_distance: 3,
+      uri: `${id}.mp3`,
+      shape: { type: 'MultiPolygon', coordinates: [[[[0, 0], [0, 1], [1, 1], [0, 0]]]] },
+      ...more,
+    } as ISpeakerData);
+    let engine: { updateSpeakers: jest.Mock };
+
+    beforeEach(() => {
+      engine = { updateSpeakers: jest.fn() };
+      (roundware as any).mixer = { speakerEngine: engine };
+    });
+
+    it('adds new speakers and updates changed ones, in place', async () => {
+      const list = [speaker(1), speaker(2)];
+      roundware['_speakerData'] = list;
+      const edited = speaker(2, { shape: { type: 'MultiPolygon', coordinates: [[[[5, 5], [5, 6], [6, 6], [5, 5]]]] } as any });
+      mockSpeaker.connect.mockResolvedValue([speaker(1), edited, speaker(3, { parents: [1] })]);
+
+      const { added, updated } = await roundware.refreshSpeakers();
+
+      expect(added.map((s) => s.id)).toEqual([3]);
+      expect(updated.map((s) => s.id)).toEqual([2]);
+      expect(roundware.speakers()).toBe(list);
+      expect(roundware.speakers().map((s) => s.id)).toEqual([1, 2, 3]);
+      expect(roundware.speakers()[1]).toBe(edited);
+      expect(engine.updateSpeakers).toHaveBeenCalledWith(added, updated);
+    });
+
+    it('counts a speaker whose shape is unchanged as not updated', async () => {
+      roundware['_speakerData'] = [speaker(1)];
+      mockSpeaker.connect.mockResolvedValue([speaker(1)]);
+      const { added, updated } = await roundware.refreshSpeakers();
+      expect(added).toEqual([]);
+      expect(updated).toEqual([]);
+    });
+
+    it('fetches only the given speakers, and counts known ones as updated', async () => {
+      roundware['_speakerData'] = [speaker(1)];
+      mockApiClient.get.mockImplementation(async (path: string) => {
+        if (path === '/speakers/1/') return speaker(1);
+        if (path === '/speakers/9/') return speaker(9, { parents: [1] });
+        throw new Error('not found');
+      });
+
+      const { added, updated } = await roundware.refreshSpeakers([9, 1, 404]);
+
+      expect(mockSpeaker.connect).not.toHaveBeenCalled();
+      expect(added.map((s) => s.id)).toEqual([9]);
+      expect(updated.map((s) => s.id)).toEqual([1]);
+      expect(roundware.speakers().map((s) => s.id)).toEqual([1, 9]);
+    });
+
+    it('updates the data even before the speaker engine exists', async () => {
+      (roundware as any).mixer = { speakerEngine: undefined };
+      roundware['_speakerData'] = [];
+      mockSpeaker.connect.mockResolvedValue([speaker(1)]);
+      await roundware.refreshSpeakers();
+      expect(roundware.speakers().map((s) => s.id)).toEqual([1]);
+    });
+  });
+
   describe('timedAssets', () => {
     it('should return timed asset data array when available', () => {
       const mockTimedAssets: ITimedAssetData[] = [{

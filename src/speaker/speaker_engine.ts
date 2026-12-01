@@ -1255,6 +1255,44 @@ export class SpeakerEngine extends EventEmitter<{
   }
 
   /**
+   * Brings the engine up to date while listening (Roundware.refreshSpeakers):
+   * edited speakers take their new data in place, keeping their track, group
+   * and audio, so one that's playing carries on; new ones (a looping
+   * participant's layer, another listener's) join their root speaker's
+   * group, so they play in sync with it. Then the mix follows: volumes from
+   * the listener's position, and what's loaded and playing.
+   */
+  updateSpeakers(added: ISpeakerData[], updated: ISpeakerData[]) {
+    for (const data of updated) {
+      this.speakers.find((s) => s.data.id === data.id)?.updateData(data);
+    }
+    if (added.length) {
+      const all = [...this.speakers.map((s) => s.data), ...added];
+      for (const data of added) {
+        if (this.speakers.some((s) => s.data.id === data.id)) continue;
+        const groupId = SpeakerUtils.getRootForSpeaker(data, all);
+        const track = new SpeakerTrack({
+          data,
+          audioContext: this.audioContext,
+          config: this.speakerConfig,
+          groupId,
+          masterMixerNode: this.masterEffects.dryInput,
+          masterEffectsSendNode: this.masterEffects.sendInput,
+        });
+        this.speakers.push(track);
+        if (!this.group.has(groupId)) this.group.set(groupId, null);
+        if (this.loadingStrategy === LoadingStrategy.PREFETCH) track.loadBuffer();
+        this.emit("newSpeaker", track);
+      }
+    }
+    // Before the listener's position is known there's no mix to update;
+    // the first location update builds it with these speakers in it.
+    if ((!added.length && !updated.length) || !this.mixParams.listenerPoint) return;
+    this.calculateVolumesByLocation();
+    this.updateParams(this.mixParams);
+  }
+
+  /**
    * Start a graceful 4-second fade-out for a speaker that has gone out of range
    */
   private startGracefulFadeOut(speaker: SpeakerTrack, slotIndex: number) {

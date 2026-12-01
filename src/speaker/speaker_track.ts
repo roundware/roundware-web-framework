@@ -114,46 +114,18 @@ export class SpeakerTrack extends EventEmitter<{
     masterEffectsSendNode?: IGainNode<IAudioContext>;
   }) {
     super();
-    const {
-      id: speakerId,
-      max_volume: maxVolume,
-      min_volume: minVolume,
-      attenuation_border,
-      boundary,
-      attenuation_distance: attenuationDistance,
-      uri,
-      variant_uris,
-    } = data;
+    const { uri, variant_uris } = data;
 
     this.config = config;
     this.audioContext = audioContext;
-    this.data = data;
     this.masterMixerNode = masterMixerNode;
     this.masterEffectsSendNode = masterEffectsSendNode;
-
-    this.maxVolume = maxVolume;
-    this.minVolume = minVolume;
-    this.attenuationDistanceKm = attenuationDistance / 1000;
     this.uri = uri;
-
-    if (attenuation_border) {
-      try {
-        this.attenuationBorderPolygon =
-          convertLinesToPolygon(attenuation_border);
-        this.attenuationBorderLineString = attenuation_border;
-      } catch (e) {
-        console.error(
-          "Error converting attenuation border to polygon:",
-          e,
-          data
-        );
-      }
-    }
-    try {
-      if (boundary) this.outerBoundary = convertLinesToPolygon(boundary);
-    } catch (e) {
-      console.error("Error converting outer boundary to polygon:", e, data);
-    }
+    this.data = data;
+    this.maxVolume = data.max_volume;
+    this.minVolume = data.min_volume;
+    this.attenuationDistanceKm = data.attenuation_distance / 1000;
+    this.setGeometry(data);
 
     this.calculatedVolume = NEARLY_ZERO;
 
@@ -161,6 +133,41 @@ export class SpeakerTrack extends EventEmitter<{
 
     // Initialize variant tracking
     this.initializeVariants(variant_uris);
+  }
+
+  /** Where it's heard, from its data: the attenuation border and the outer
+   *  boundary, as polygons. */
+  private setGeometry(data: ISpeakerData) {
+    this.attenuationBorderPolygon = undefined;
+    this.attenuationBorderLineString = undefined;
+    this.outerBoundary = undefined;
+    if (data.attenuation_border) {
+      try {
+        this.attenuationBorderPolygon = convertLinesToPolygon(data.attenuation_border);
+        this.attenuationBorderLineString = data.attenuation_border;
+      } catch (e) {
+        console.error("Error converting attenuation border to polygon:", e, data);
+      }
+    }
+    try {
+      if (data.boundary) this.outerBoundary = convertLinesToPolygon(data.boundary);
+    } catch (e) {
+      console.error("Error converting outer boundary to polygon:", e, data);
+    }
+  }
+
+  /**
+   * Takes the speaker's data as edited since it loaded (its shape, its
+   * volumes, whether it plays everywhere), keeping this track, its group,
+   * its loaded audio and whatever it's playing. The recording itself
+   * (`uri`, variants) stays as it was loaded.
+   */
+  updateData(data: ISpeakerData) {
+    this.data = { ...data, uri: this.data.uri, variant_uris: this.data.variant_uris };
+    this.maxVolume = data.max_volume;
+    this.minVolume = data.min_volume;
+    this.attenuationDistanceKm = data.attenuation_distance / 1000;
+    this.setGeometry(data);
   }
 
   /** Plays everywhere, at its max volume (server docs/027). */

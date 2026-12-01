@@ -625,6 +625,70 @@ class Roundware {
     return this._speakerData || [];
   }
 
+  /**
+   * Fetches the project's speakers again and brings the listening up to date
+   * without stopping it: new speakers (a looping participant's layer just
+   * submitted, or other people's) join the mix in sync with their root
+   * speaker, and edited ones (a shape, volumes, whether they play
+   * everywhere) take their new data in place.
+   *
+   * With `ids`, fetches just those speakers (e.g. one just created and the
+   * parents whose shapes it changed), and counts each one already known as
+   * updated. Without, fetches all of them with the speaker filters given at
+   * construction, and counts as updated those whose shape, volumes or
+   * reach changed. Speakers that stopped being returned stay as they are.
+   *
+   * `speakers()` returns the same array as before, changed in place.
+   */
+  async refreshSpeakers(
+    ids?: number[]
+  ): Promise<{ added: ISpeakerData[]; updated: ISpeakerData[] }> {
+    const current = this._speakerData;
+    const known = new Map(current.map((s) => [s.id, s]));
+    let fetched: ISpeakerData[];
+    if (ids?.length) {
+      const results = await Promise.all(
+        ids.map((id) =>
+          this.apiClient
+            .get<ISpeakerData>(`/speakers/${id}/`, { project_id: this._projectId })
+            .catch((e) => {
+              console.error(`Roundware: fetching speaker ${id} failed`, e);
+              return null;
+            })
+        )
+      );
+      fetched = results.filter((s): s is ISpeakerData => !!s?.id);
+    } else {
+      fetched = (await this._speaker.connect(this._speakerFilters)).filter((s) => !!s?.id);
+    }
+
+    const changed = (a: ISpeakerData, b: ISpeakerData) =>
+      (
+        [
+          "shape",
+          "boundary",
+          "attenuation_border",
+          "attenuation_distance",
+          "min_volume",
+          "max_volume",
+          "is_global",
+        ] as const
+      ).some((k) => JSON.stringify(a[k] ?? null) !== JSON.stringify(b[k] ?? null));
+
+    const added: ISpeakerData[] = [];
+    const updated: ISpeakerData[] = [];
+    for (const s of fetched) {
+      const was = known.get(s.id);
+      if (!was) added.push(s);
+      else if (ids?.length || changed(was, s)) updated.push(s);
+    }
+    for (const s of updated) current[current.findIndex((c) => c.id === s.id)] = s;
+    current.push(...added);
+
+    this.mixer?.speakerEngine?.updateSpeakers(added, updated);
+    return { added, updated };
+  }
+
   /** Whether an active speaker plays everywhere (server docs/027): then
    *  nowhere is out of range, and the map has no area to keep to. */
   playsEverywhere(): boolean {

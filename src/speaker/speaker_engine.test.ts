@@ -5591,3 +5591,71 @@ describe("SpeakerEngine - updateParams", () => {
     expect(spy).toHaveBeenCalled();
   });
 });
+
+describe("SpeakerEngine - updateSpeakers (Roundware.refreshSpeakers)", () => {
+  const square = (x: number) =>
+    ({
+      type: "MultiPolygon",
+      coordinates: [[[[x, 0], [x, 1], [x + 1, 1], [x, 0]]]],
+    }) as any;
+  const speaker = (id: number, more: Partial<ISpeakerData> = {}): ISpeakerData =>
+    ({
+      id,
+      max_volume: 1,
+      min_volume: 0,
+      attenuation_distance: 3,
+      uri: `${id}.mp3`,
+      shape: square(0),
+      ...more,
+    }) as ISpeakerData;
+  const config = { mode: "progressive-sync" } as SpeakerConfig;
+  let engine: SpeakerEngine;
+
+  beforeEach(() => {
+    // Earlier blocks stub SpeakerUtils (getRootForSpeaker among them) without
+    // restoring it; grouping is what these tests are about.
+    jest.restoreAllMocks();
+    engine = new SpeakerEngine([speaker(1), speaker(2, { parents: [1] })], makeMockAudioContext(), config);
+    engine.mixParams = { speakerConfig: config };
+  });
+
+  it("updates an edited speaker in place, keeping its track, group and recording", () => {
+    const track = engine.speakers[1];
+    engine.updateSpeakers([], [speaker(2, { parents: [1], shape: square(5), min_volume: 0.2, uri: "other.mp3" })]);
+    expect(engine.speakers[1]).toBe(track);
+    expect(track.data.shape).toEqual(square(5));
+    expect(track.minVolume).toBe(0.2);
+    expect(track.groupId).toBe(1);
+    expect(track.data.uri).toBe("2.mp3");
+  });
+
+  it("adds a new layer to its root speaker's group, and a new root as its own", () => {
+    const heard = jest.fn();
+    engine.on("newSpeaker", heard);
+    engine.updateSpeakers([speaker(3, { parents: [2] }), speaker(7)], []);
+    expect(engine.speakers.map((s) => s.data.id)).toEqual([1, 2, 3, 7]);
+    expect(engine.getSpeakerTrackById(3).groupId).toBe(1);
+    expect(engine.getSpeakerTrackById(7).groupId).toBe(7);
+    expect(engine.group.has(7)).toBe(true);
+    expect(heard).toHaveBeenCalledTimes(2);
+  });
+
+  it("doesn't add a speaker it already has", () => {
+    engine.updateSpeakers([speaker(2, { parents: [1] })], []);
+    expect(engine.speakers).toHaveLength(2);
+  });
+
+  it("updates the mix only once the listener's position is known", () => {
+    const update = jest.spyOn(engine, "updateParams").mockImplementation(() => {});
+    engine.updateSpeakers([speaker(3, { parents: [1] })], []);
+    expect(update).not.toHaveBeenCalled();
+    engine.mixParams = {
+      speakerConfig: config,
+      listenerPoint: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [0.5, 0.5] } },
+    };
+    engine.updateSpeakers([speaker(4, { parents: [1] })], []);
+    expect(update).toHaveBeenCalledWith(engine.mixParams);
+    engine.updateSpeakers([], []);
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+});
