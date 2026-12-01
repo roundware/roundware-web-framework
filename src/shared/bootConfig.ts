@@ -116,11 +116,13 @@ export interface IBootFlow {
 }
 
 /** Which project to load: by the web address it's deployed at, a preview
- *  from the admin (any project, any deploy state), or by id. */
+ *  from the admin (any project, any deploy state), or by id, as the native
+ *  app does: a published project's live site, or its test site with
+ *  `site: 'test'` (server docs/042). */
 export type BootQuery =
 	| { hostname: string }
 	| { preview: true; projectId: number; token: string }
-	| { projectId: number };
+	| { projectId: number; site?: 'test' };
 
 /**
  * Fetches the boot config. `languages` is the visitor's preferences, best
@@ -136,6 +138,7 @@ export async function fetchBootConfig(apiUrl: string, query: BootQuery, language
 			params.set('token', query.token);
 		}
 		params.set('project_id', String(query.projectId));
+		if ('site' in query && query.site) params.set('site', query.site);
 	}
 	if (languages) params.set('lang', languages);
 	const resp = await fetch(`${apiUrl.replace(/\/$/, '')}/config/?${params}`);

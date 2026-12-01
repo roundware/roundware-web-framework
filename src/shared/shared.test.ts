@@ -126,6 +126,11 @@ describe("fetchBootConfig", () => {
     expect(calls[0]).toBe("https://api.test/api/3/config/?project_id=7");
   });
 
+  it("asks for a project's test site", async () => {
+    await fetchBootConfig(project.apiUrl, { projectId: 7, site: "test" });
+    expect(calls[0]).toBe("https://api.test/api/3/config/?project_id=7&site=test");
+  });
+
   it("throws when the server says no", async () => {
     (global as any).fetch = jest.fn(async () => ({ ok: false, status: 404 }));
     await expect(fetchBootConfig(project.apiUrl, { projectId: 7 })).rejects.toThrow("404");
