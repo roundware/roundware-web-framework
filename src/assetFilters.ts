@@ -43,9 +43,12 @@ export const anyAssetFilter = (
 ) => {
   if (isEmpty(filters)) return alwaysLowest;
 
-  return (asset: IDecoratedAsset, { ...stateParams }) => {
+  // The same settings object to every filter, not a copy for each: filters
+  // only read it, and copying it for every filter on every contribution, at
+  // every pick, cost seconds a minute on an old Android phone (2026-12-01).
+  return (asset: IDecoratedAsset, stateParams: IMixParams) => {
     for (const filter of filters) {
-      let rank = filter(asset, { ...stateParams });
+      let rank = filter(asset, stateParams);
       if (
         rank !== ASSET_PRIORITIES.DISCARD &&
         rank !== ASSET_PRIORITIES.NEUTRAL
@@ -64,11 +67,14 @@ export function allAssetFilter(
 ): (asset: IDecoratedAsset, stateParams: IMixParams) => AssetPriorityType {
   if (isEmpty(filters)) return alwaysLowest;
 
-  return (asset: IDecoratedAsset, { ...stateParams }): AssetPriorityType => {
+  // As in anyAssetFilter: one settings object for every filter, merged with
+  // mixParams only when there are any.
+  return (asset: IDecoratedAsset, stateParams: IMixParams): AssetPriorityType => {
     const ranks: number[] = [];
+    const params = mixParams ? { ...mixParams, ...stateParams } : stateParams;
 
     for (let filter of filters) {
-      let rank = filter(asset, { ...mixParams, ...stateParams });
+      let rank = filter(asset, params);
 
       if (rank === ASSET_PRIORITIES.DISCARD) return rank; // can skip remaining filters
 
