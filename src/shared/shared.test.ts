@@ -136,3 +136,45 @@ describe("fetchBootConfig", () => {
     await expect(fetchBootConfig(project.apiUrl, { projectId: 7 })).rejects.toThrow("404");
   });
 });
+
+describe("resolveLook", () => {
+  const { resolveLook, modeFor, isLightColor } = require("./theme/palette");
+
+  it("is the Roundware default without a theme", () => {
+    const look = resolveLook(undefined);
+    expect(look.primary).toBe("#5B8ED6");
+    expect(look.fontFamily).toBe("Inria Sans");
+    expect(look.onBackdrop).toBe("#ffffff");
+    expect(look.dark).toBe(false);
+    expect(look.buttonRadius).toBe(12);
+    expect(look.splashDarkening).toBe(0.55);
+  });
+
+  it("takes the project's colors, style and darkening", () => {
+    const look = resolveLook({
+      palette: { primary: "#ffee00", secondary: "#f4f4f4", background: "#101010" },
+      style: { buttons: "pill", corners: "square", splashDarkening: "20" },
+    });
+    expect(look.onPrimary).toBe("rgba(0, 0, 0, 0.87)");
+    expect(look.onBackdrop).toBe("#000000");
+    expect(look.dark).toBe(true);
+    expect(look.text.primary).toBe("#ffffff");
+    expect(look.buttonRadius).toBe(999);
+    expect(look.cornerRadius).toBe(0);
+    expect(look.splashDarkening).toBe(0.2);
+  });
+
+  it("works out dark mode from light colors", () => {
+    const look = resolveLook(undefined, "dark");
+    expect(look.dark).toBe(true);
+    expect(isLightColor(look.background)).toBe(false);
+  });
+
+  it("follows the device only when the project says auto", () => {
+    expect(modeFor("auto", true)).toBe("dark");
+    expect(modeFor("auto", false)).toBe("light");
+    expect(modeFor("colors", true)).toBeNull();
+    expect(modeFor(undefined, true)).toBeNull();
+    expect(modeFor("dark", false)).toBe("dark");
+  });
+});

@@ -12,6 +12,7 @@ export * from './mergeConfig';
 export * from './serverConfig';
 export * from './speakerMode';
 export * from './theme/defaults';
+export * from './theme/palette';
 export * from './theme/roleColors';
 export * from './utils/colors';
 export * from './utils/filters';
