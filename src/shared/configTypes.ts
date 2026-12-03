@@ -90,9 +90,6 @@ export type IConfig = {
     speakerUpdateInterval: number;
     /** config for speaker */
     speaker: SpeakerConfig;
-
-    /** duration to skip when listen transport buttons are clicked */
-    skipDuration: number;
   };
   /** config for speak mode */
   speak: {
@@ -377,11 +374,13 @@ export type IConfig = {
       };
     };
 
-    /** transport controls on listen page */
+    /** The Sound button's side buttons on the map (admin: Look & Feel, Map). */
     listenTransport: {
-      /** should the skip forward button be shown */
+      /** Skip to next recording: every track fades out what it plays and
+       *  starts its next (Roundware.skip). */
       includeSkipForwardButton: boolean;
-      /** should the skip back button be shown */
+      /** Replay current recording: the one that most recently started,
+       *  whole, on its track (Roundware.replay). */
       includeSkipBackButton: boolean;
     };
   };

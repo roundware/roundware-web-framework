@@ -31,24 +31,43 @@ export class LoadingState implements ICommonStateProperties {
   track: PlaylistAudiotrack;
   trackOptions: TrackOptions;
   asset: IDecoratedAsset | null;
-  constructor(track: PlaylistAudiotrack, trackOptions: TrackOptions) {
+  /** An explicit replay: this asset, whole, rather than the next one. */
+  replayAsset: IDecoratedAsset | null;
+  constructor(
+    track: PlaylistAudiotrack,
+    trackOptions: TrackOptions,
+    { replayAsset = null }: { replayAsset?: IDecoratedAsset | null } = {}
+  ) {
     this.track = track;
     this.trackOptions = trackOptions;
     this.asset = null;
+    this.replayAsset = replayAsset;
   }
 
   /**
    * This will load next assets to play, and transiton to FadingInState or WaitingForAssetState if not asset if loaded
    */
   play() {
-    const { track, trackOptions } = this;
-    const asset = track.loadNextAsset();
+    const { track, trackOptions, replayAsset } = this;
+    let asset: IDecoratedAsset | null;
+    if (replayAsset) {
+      // What was playing counts as heard (replaying it counts again).
+      track.countPlayed();
+      asset = track.loadAsset(replayAsset, { whole: true });
+    } else {
+      asset = track.loadNextAsset();
+    }
 
     let newState: FadingInState | WaitingForAssetState;
 
     if (asset) {
       debugLogger("Asset Length: " + asset?.audio_length_sec);
-      const assetEnvelope = new AssetEnvelope(trackOptions, asset);
+      // The track's envelope (loadAsset made it): a replay's is the whole
+      // recording.
+      const assetEnvelope =
+        track.assetEnvelope?.asset === asset
+          ? track.assetEnvelope
+          : new AssetEnvelope(trackOptions, asset, { whole: !!replayAsset });
       newState = new FadingInState(track, trackOptions, { assetEnvelope });
 
       this.track.pauseAudio();
@@ -57,10 +76,15 @@ export class LoadingState implements ICommonStateProperties {
         "playing",
         () => {
           if (!this.track.playlist.playing) return;
+          // Replaced meanwhile (a replay or skip while it loaded): the
+          // state that replaced it has its own listener.
+          if (this.track.state !== this) return;
           // Into the history once it's heard, not when it's chosen: one that
           // fails to play, or is paused first, was never listened to.
           if (this.track.currentAsset?.id === asset.id) {
             this.track.playlist._client.listenHistory.addAsset(asset);
+            // What Replay brings back (Playlist.replay).
+            this.track.playlist.lastStarted = { track: this.track, asset };
           }
           this.track.transition(newState);
         },
@@ -81,7 +105,7 @@ export class LoadingState implements ICommonStateProperties {
   replay() {}
   updateParams() {}
   toString() {
-    return "Loading";
+    return this.replayAsset ? `Loading replay of asset #${this.replayAsset.id}` : "Loading";
   }
 }
 
@@ -395,7 +419,11 @@ export class FadingOutState
     this.track.pauseAudio();
   }
 
+  /** Skipped: the next asset follows at once, with no dead air. */
+  thenNext = false;
+
   setNextState() {
+    if (this.thenNext) return this.setLoadingState();
     this.track.transition(new DeadAirState(this.track, this.trackOptions));
   }
 
@@ -416,6 +444,49 @@ export class FadingOutState
 
   updateParams(mixParams: IMixParams) {
     super.updateParams(mixParams);
+  }
+}
+
+/** How long what's audible takes to fade before a replay starts. */
+export const REPLAY_FADE_SECONDS = 0.3;
+
+/**
+ * Replay pressed while the track is audible: a short fade, so the restart
+ * doesn't cut in, then the asset again from its start (LoadingState with a
+ * replay asset).
+ */
+export class ReplayFadeState
+  extends TimedTrackState
+  implements ICommonStateProperties
+{
+  replayAsset: IDecoratedAsset;
+  constructor(
+    track: PlaylistAudiotrack,
+    trackOptions: TrackOptions,
+    { replayAsset }: { replayAsset: IDecoratedAsset }
+  ) {
+    super(track, trackOptions);
+    this.replayAsset = replayAsset;
+  }
+
+  play() {
+    const remaining = super.play(REPLAY_FADE_SECONDS);
+    this.track.rampGain(0, remaining || REPLAY_FADE_SECONDS);
+  }
+
+  pause() {
+    super.pause();
+    this.track.pauseAudio();
+  }
+
+  setNextState() {
+    const { track, trackOptions, replayAsset } = this;
+    track.pauseAudio();
+    track.transition(new LoadingState(track, trackOptions, { replayAsset }));
+  }
+
+  toString() {
+    return `Fading to replay asset #${this.replayAsset.id}`;
   }
 }
 

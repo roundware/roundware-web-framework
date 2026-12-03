@@ -189,6 +189,8 @@ describe("TrackStates", () => {
         }
       });
 
+      // The state that registered the listener is still the track's.
+      track.state = state;
       state.play();
 
       expect(track.loadNextAsset).toHaveBeenCalled();
@@ -267,6 +269,8 @@ describe("TrackStates", () => {
         }
       });
 
+      // The state that registered the listener is still the track's.
+      track.state = state;
       state.play();
 
       expect(track.loadNextAsset).toHaveBeenCalled();

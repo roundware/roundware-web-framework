@@ -43,7 +43,9 @@
 	"mixer": {
 		"soundOn": "声音开",
 		"soundOff": "声音关",
-		"skipping": "正在重新混音：跳到后面！"
+		"skipping": "正在重新混音：跳到后面！",
+		"skip": "跳到下一段录音",
+		"replay": "重播录音"
 	},
 	"share": {
 		"includeGeo": "包含当前地理位置信息"

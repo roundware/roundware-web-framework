@@ -87,8 +87,6 @@ export function configDefaults(project: ConfigProject): IConfig {
         geoSmoothingResetJumpMeters: 40,
         geoUpdateThrottleMs: 1000
       },
-
-      skipDuration: 5,
     },
 
     speak: {

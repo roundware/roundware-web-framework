@@ -5,7 +5,15 @@ import { AssetEnvelope } from "./mixer/AssetEnvelope";
 import { TrackOptions } from "./mixer/TrackOptions";
 import { Playlist } from "./playlist";
 import { Roundware } from "./roundware";
-import { makeInitialTrackState } from "./TrackStates";
+import {
+  DeadAirState,
+  FadingInState,
+  FadingOutState,
+  LoadingState,
+  makeInitialTrackState,
+  PlayingState,
+  ReplayFadeState,
+} from "./TrackStates";
 import { IMixParams } from "./types";
 import { IDecoratedAsset } from "./types/asset";
 import { IAudioTrackData } from "./types/audioTrack";
@@ -337,8 +345,12 @@ export class PlaylistAudiotrack {
     );
 
     try {
+      // From where the gain is now: a skip or a replay can come in the
+      // middle of a fade, whose remaining ramp would otherwise still run.
+      const now = this.gainNode.gain.value;
+      this.gainNode.gain.cancelScheduledValues(this.audioContext.currentTime);
       this.gainNode.gain.setValueAtTime(
-        this.gainNode.gain.value,
+        now,
         this.audioContext.currentTime
       );
       this.gainNode.gain.exponentialRampToValueAtTime(
@@ -359,8 +371,14 @@ export class PlaylistAudiotrack {
    * @memberof PlaylistAudiotrack
    */
   loadNextAsset(): IDecoratedAsset | null {
-    let { audioElement, currentAsset, trackOptions } = this;
+    this.countPlayed();
+    const newAsset = this.playlist.next(this);
+    return newAsset ? this.loadAsset(newAsset) : ((this.currentAsset = null), null);
+  }
 
+  /** The asset that was playing, counted as listened to if it was heard. */
+  countPlayed() {
+    const { currentAsset } = this;
     // if current asset was not played at all then don't increase playCount
     if (currentAsset && this.played) {
       // make sure its a number initialized to 0;
@@ -372,40 +390,49 @@ export class PlaylistAudiotrack {
         currentAsset.playCount++;
       }
       currentAsset.lastListenTime = new Date().getTime();
-    }
-
-    const newAsset = this.playlist.next(this);
-
-    this.currentAsset = newAsset || null;
-
-    if (newAsset) {
-      const { file, start_time } = newAsset;
-      playlistTrackLog(
-        `#${this.trackId} Selected Asset: ${newAsset.id}, was paused: ${
-          newAsset.status == "paused"
-        }]`
-      );
-
-      this.assetEnvelope = new AssetEnvelope(trackOptions, newAsset);
-      if (typeof file !== "string") {
-        return null;
-      }
-
-      audioElement.src = file;
-      audioElement.addEventListener(
-        "loadedmetadata",
-        () => {
-          if (newAsset.status === "resumed")
-            audioElement.currentTime = newAsset.resume_time || start_time;
-          else audioElement.currentTime = start_time;
-        },
-        { once: true }
-      );
+      // Counted: a replay of it, which counts again, starts fresh.
       this.played = false;
-      return newAsset;
+    }
+  }
+
+  /**
+   * Puts `asset` on this track: its file, its start, its envelope.
+   * @param whole A replay: the whole recording from its start, even one
+   *   that was paused part-way (fade-out when filtered).
+   */
+  loadAsset(newAsset: IDecoratedAsset, { whole = false }: { whole?: boolean } = {}): IDecoratedAsset | null {
+    const { audioElement, trackOptions } = this;
+    this.currentAsset = newAsset;
+    const { file, start_time } = newAsset;
+    playlistTrackLog(
+      `#${this.trackId} ${whole ? "Replaying" : "Selected"} Asset: ${newAsset.id}, was paused: ${
+        newAsset.status == "paused"
+      }]`
+    );
+    if (whole) {
+      newAsset.status = undefined;
+      // Chosen by hand, not by the playlist: shown as this track's.
+      this.playlist.trackMap.set(this, newAsset);
+      this.playlist._client.triggerOnPlayAssets();
     }
 
-    return null;
+    this.assetEnvelope = new AssetEnvelope(trackOptions, newAsset, { whole });
+    if (typeof file !== "string") {
+      return null;
+    }
+
+    audioElement.src = file;
+    audioElement.addEventListener(
+      "loadedmetadata",
+      () => {
+        if (newAsset.status === "resumed")
+          audioElement.currentTime = newAsset.resume_time || start_time;
+        else audioElement.currentTime = start_time;
+      },
+      { once: true }
+    );
+    this.played = false;
+    return newAsset;
   }
 
   pause() {
@@ -435,29 +462,56 @@ export class PlaylistAudiotrack {
   }
 
   /**
-   *
-   * Fade Out currently playing asset quickly and get nextAsset
-   * @return {void}
-   * @memberof PlaylistAudiotrack
+   * Skip (the listener's button): what's playing fades out with the
+   * track's own fade-out, then the next asset starts at once, with no dead
+   * air. In dead air, the silence ends and the next asset starts. Waiting
+   * for an asset, or loading one: nothing to skip.
    */
   skip(): void {
-    if (!this.playlist.playing) {
-      this.setInitialTrackState();
-      return;
+    const { state, trackOptions } = this;
+    playlistTrackLog(`Skipping ${this} (${state})`);
+    if (state instanceof FadingInState || state instanceof PlayingState) {
+      const fadingOut = new FadingOutState(this, trackOptions, {
+        assetEnvelope: state.assetEnvelope,
+      });
+      fadingOut.thenNext = true;
+      this.transition(fadingOut);
+    } else if (state instanceof FadingOutState) {
+      // Already fading: it finishes, then the next asset, not dead air.
+      state.thenNext = true;
+    } else if (state instanceof DeadAirState || state instanceof ReplayFadeState) {
+      this.transition(new LoadingState(this, trackOptions));
     }
-    this.fadeOut(this.trackOptions.fadeOutLowerBound);
-    setTimeout(() => {
-      this.pauseAudio();
-      this.listenEvents?.logAssetEnd(this.currentAsset?.id!);
-      const newState = makeInitialTrackState(this, this.trackOptions);
-      if (this.playlist.playing) this.transition(newState);
-    }, this.trackOptions.fadeOutLowerBound * 1000);
   }
 
-  replay() {
-    const { state } = this;
-    playlistTrackLog(`Replaying ${this}`);
-    if (state) state.replay();
+  /**
+   * Replay (the listener's button): `asset` again, on this track, from its
+   * start to its end with a normal fade-in, whatever this track is doing.
+   * What's audible fades quickly first. Not subject to the repeat ban, and
+   * a new listen (events, history).
+   */
+  replay(asset: IDecoratedAsset | null = this.currentAsset) {
+    if (!asset) return;
+    const { state, trackOptions } = this;
+    playlistTrackLog(`Replaying asset #${asset.id} on ${this} (${state})`);
+    const audible =
+      !this.audioElement.paused &&
+      (state instanceof FadingInState ||
+        state instanceof PlayingState ||
+        state instanceof FadingOutState);
+    // Cut off before its fade-out, which would have logged its end
+    // (FadingOutState.finish logs it when it's interrupted too).
+    if (
+      this.currentAsset &&
+      (state instanceof FadingInState || state instanceof PlayingState)
+    )
+      this.listenEvents?.logAssetEnd(this.currentAsset.id);
+    if (audible) {
+      this.transition(new ReplayFadeState(this, trackOptions, { replayAsset: asset }));
+    } else {
+      this.pauseAudio();
+      this.transition(new LoadingState(this, trackOptions, { replayAsset: asset }));
+    }
   }
 
   transition(newState: ITrackStates) {

@@ -592,16 +592,16 @@ class Roundware {
    * @see Stream.kill **/
   kill() {}
 
-  /** Tell Roundware server to replay the current asset.
-   * @see Stream.replay **/
-  replay() {}
+  /** Replay the asset that most recently started, whole, on its track
+   *  (Playlist.replay). */
+  replay() {
+    this.mixer?.playlist?.replay();
+  }
 
-  /** Tell Roundware server to skip the current asset.
-   * @see Stream.skip **/
+  /** Skip: each track fades out what it plays and starts its next asset
+   *  (Playlist.skip). Speakers carry on. */
   skip() {
-    if (this.mixer.playlist) {
-      this.mixer.playlist.skip();
-    }
+    this.mixer?.playlist?.skip();
   }
 
   /** Update the Roundware stream with new tag IDs

@@ -116,7 +116,20 @@ export class Mixer {
     if (this.playlist) this.playlist.skip(trackId);
   }
 
-  skip() {}
+  /** Skip what every track is playing (Playlist.skip). */
+  skip() {
+    if (this.playlist) this.playlist.skip();
+  }
+
+  /** Replay the asset that most recently started (Playlist.replay). */
+  replay() {
+    if (this.playlist) this.playlist.replay();
+  }
+
+  /** Whether Replay has something to bring back. */
+  get canReplay(): boolean {
+    return !!this.playlist?.canReplay;
+  }
   /**
    * @param  {number} trackId
    */

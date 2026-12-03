@@ -43,7 +43,9 @@
 	"mixer": {
 		"soundOn": "Son activé",
 		"soundOff": "Son coupé",
-		"skipping": "Remixage de l’audio : on avance !"
+		"skipping": "Remixage de l’audio : on avance !",
+		"skip": "Passer à l’enregistrement suivant",
+		"replay": "Réécouter l’enregistrement"
 	},
 	"share": {
 		"includeGeo": "Inclure ma position actuelle"

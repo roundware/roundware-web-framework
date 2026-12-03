@@ -52,6 +52,7 @@ describe('PlaylistAudiotrack', () => {
         setValueAtTime: jest.fn(),
         exponentialRampToValueAtTime: jest.fn(),
         cancelAndHoldAtTime: jest.fn(),
+        cancelScheduledValues: jest.fn(),
       },
       connect: jest.fn().mockReturnThis(),
     } as any;
@@ -1136,164 +1137,142 @@ describe('PlaylistAudiotrack', () => {
   });
 
   describe('skip', () => {
-    it('should set initial track state and return early when playlist is not playing', () => {
-      const mockState = {
-        play: jest.fn(),
-        finish: jest.fn(),
-      } as unknown as ITrackStates;
-
-      const mockEvents = {
-        logAssetEnd: jest.fn(),
-      } as unknown as RoundwareEvents;
-
-      playlistAudiotrack.playlist = {
-        playing: false,
-      } as any;
-      playlistAudiotrack.state = mockState;
-      playlistAudiotrack.gainNode = mockGainNode;
-      playlistAudiotrack.trackOptions = {
+    // Real states, a stand-in envelope; transition records the new state
+    // without playing it.
+    const envelope = { assetId: 123, fadeInDuration: 1, fadeOutDuration: 2, startFadingOutSecs: 5 } as any;
+    let transitioned: any[];
+    beforeEach(() => {
+      const { TrackOptions } = require('./mixer/TrackOptions');
+      playlistAudiotrack.trackOptions = Object.assign(Object.create(TrackOptions.prototype), {
+        randomDeadAir: 2,
         fadeOutLowerBound: 1,
-      } as any;
-      playlistAudiotrack.currentAsset = {
-        id: 123,
-        audio_length_sec: 10,
-      } as IDecoratedAsset;
-      playlistAudiotrack.listenEvents = mockEvents;
-
-      const setInitialTrackStateSpy = jest.spyOn(playlistAudiotrack, 'setInitialTrackState');
-      const fadeOutSpy = jest.spyOn(playlistAudiotrack, 'fadeOut');
-      const pauseAudioSpy = jest.spyOn(playlistAudiotrack, 'pauseAudio');
-      const logAssetEndSpy = jest.spyOn(mockEvents, 'logAssetEnd');
-
-      playlistAudiotrack.skip();
-
-      expect(setInitialTrackStateSpy).toHaveBeenCalled();
-      expect(fadeOutSpy).not.toHaveBeenCalled();
-      expect(pauseAudioSpy).not.toHaveBeenCalled();
-      expect(logAssetEndSpy).not.toHaveBeenCalled();
-      expect(mockState.play).not.toHaveBeenCalled();
-      expect(mockState.finish).not.toHaveBeenCalled();
+      });
+      transitioned = [];
+      jest.spyOn(playlistAudiotrack, 'transition').mockImplementation((next: any) => {
+        transitioned.push(next);
+        playlistAudiotrack.state = next;
+      });
     });
 
-    it('should fade out, pause, log end, and transition when playlist is playing', () => {
-      const mockOldState = {
-        play: jest.fn(),
-        finish: jest.fn(),
-      } as unknown as ITrackStates;
-
-      const mockNewState = {
-        play: jest.fn(),
-        finish: jest.fn(),
-      } as unknown as ITrackStates;
-
-      const mockEvents = {
-        logAssetEnd: jest.fn(),
-      } as unknown as RoundwareEvents;
-
-      playlistAudiotrack.playlist = {
-        playing: true,
-      } as any;
-      playlistAudiotrack.state = mockOldState;
-      playlistAudiotrack.gainNode = mockGainNode;
-      playlistAudiotrack.trackOptions = {
-        fadeOutLowerBound: 1,
-      } as any;
-      playlistAudiotrack.currentAsset = {
-        id: 123,
-        audio_length_sec: 10,
-      } as IDecoratedAsset;
-      playlistAudiotrack.listenEvents = mockEvents;
-
-      const setInitialTrackStateSpy = jest.spyOn(playlistAudiotrack, 'setInitialTrackState');
-      const fadeOutSpy = jest.spyOn(playlistAudiotrack, 'fadeOut').mockReturnValue(true);
-      const pauseAudioSpy = jest.spyOn(playlistAudiotrack, 'pauseAudio');
-      const logAssetEndSpy = jest.spyOn(mockEvents, 'logAssetEnd');
-      jest.spyOn(require('./TrackStates'), 'makeInitialTrackState').mockReturnValue(mockNewState);
-
-      jest.useFakeTimers();
+    it('fades out what is playing with its own fade-out, then the next asset (no dead air)', () => {
+      const { PlayingState, FadingOutState } = require('./TrackStates');
+      playlistAudiotrack.state = new PlayingState(playlistAudiotrack, playlistAudiotrack.trackOptions, { assetEnvelope: envelope });
       playlistAudiotrack.skip();
-      jest.advanceTimersByTime(playlistAudiotrack.trackOptions.fadeOutLowerBound * 1000);
-
-      expect(setInitialTrackStateSpy).not.toHaveBeenCalled();
-      expect(fadeOutSpy).toHaveBeenCalledWith(playlistAudiotrack.trackOptions.fadeOutLowerBound);
-      expect(pauseAudioSpy).toHaveBeenCalled();
-      expect(logAssetEndSpy).toHaveBeenCalledWith(123);
-      expect(mockOldState.finish).toHaveBeenCalled();
-      expect(mockNewState.play).toHaveBeenCalled();
-      jest.useRealTimers();
+      expect(transitioned).toHaveLength(1);
+      expect(transitioned[0]).toBeInstanceOf(FadingOutState);
+      expect(transitioned[0].assetEnvelope).toBe(envelope);
+      expect(transitioned[0].thenNext).toBe(true);
     });
 
-    it('should not transition if playlist stops playing during fade out', () => {
-      const mockOldState = {
-        play: jest.fn(),
-        finish: jest.fn(),
-      } as unknown as ITrackStates;
-
-      const mockNewState = {
-        play: jest.fn(),
-        finish: jest.fn(),
-      } as unknown as ITrackStates;
-
-      const mockEvents = {
-        logAssetEnd: jest.fn(),
-      } as unknown as RoundwareEvents;
-
-      playlistAudiotrack.playlist = {
-        playing: true,
-      } as any;
-      playlistAudiotrack.state = mockOldState;
-      playlistAudiotrack.gainNode = mockGainNode;
-      playlistAudiotrack.trackOptions = {
-        fadeOutLowerBound: 1,
-      } as any;
-      playlistAudiotrack.currentAsset = {
-        id: 123,
-        audio_length_sec: 10,
-      } as IDecoratedAsset;
-      playlistAudiotrack.listenEvents = mockEvents;
-
-      const fadeOutSpy = jest.spyOn(playlistAudiotrack, 'fadeOut').mockReturnValue(true);
-      const pauseAudioSpy = jest.spyOn(playlistAudiotrack, 'pauseAudio');
-      const logAssetEndSpy = jest.spyOn(mockEvents, 'logAssetEnd');
-      jest.spyOn(require('./TrackStates'), 'makeInitialTrackState').mockReturnValue(mockNewState);
-
-      jest.useFakeTimers();
+    it('skips while fading in, the same way', () => {
+      const { FadingInState, FadingOutState } = require('./TrackStates');
+      playlistAudiotrack.state = new FadingInState(playlistAudiotrack, playlistAudiotrack.trackOptions, { assetEnvelope: envelope });
       playlistAudiotrack.skip();
-      // Simulate playlist stopping during fade out
-      playlistAudiotrack.playlist.playing = false;
-      jest.advanceTimersByTime(playlistAudiotrack.trackOptions.fadeOutLowerBound * 1000);
+      expect(transitioned[0]).toBeInstanceOf(FadingOutState);
+      expect(transitioned[0].thenNext).toBe(true);
+    });
 
-      expect(fadeOutSpy).toHaveBeenCalled();
-      expect(pauseAudioSpy).toHaveBeenCalled();
-      expect(logAssetEndSpy).toHaveBeenCalled();
-      expect(mockOldState.finish).not.toHaveBeenCalled();
-      expect(mockNewState.play).not.toHaveBeenCalled();
-      jest.useRealTimers();
+    it('lets a fade-out finish, then goes to the next asset', () => {
+      const { FadingOutState, LoadingState } = require('./TrackStates');
+      const fading = new FadingOutState(playlistAudiotrack, playlistAudiotrack.trackOptions, { assetEnvelope: envelope });
+      playlistAudiotrack.state = fading;
+      playlistAudiotrack.skip();
+      expect(transitioned).toHaveLength(0);
+      expect(fading.thenNext).toBe(true);
+      fading.setNextState();
+      expect(transitioned[0]).toBeInstanceOf(LoadingState);
+      expect(transitioned[0].replayAsset).toBeNull();
+    });
+
+    it('ends dead air and loads the next asset', () => {
+      const { DeadAirState, LoadingState } = require('./TrackStates');
+      playlistAudiotrack.state = new DeadAirState(playlistAudiotrack, playlistAudiotrack.trackOptions);
+      playlistAudiotrack.skip();
+      expect(transitioned[0]).toBeInstanceOf(LoadingState);
+    });
+
+    it('does nothing while waiting for an asset', () => {
+      const { WaitingForAssetState } = require('./TrackStates');
+      playlistAudiotrack.state = new WaitingForAssetState(playlistAudiotrack, playlistAudiotrack.trackOptions);
+      playlistAudiotrack.skip();
+      expect(transitioned).toHaveLength(0);
+    });
+
+    it('a normal fade-out still goes to dead air', () => {
+      const { FadingOutState, DeadAirState } = require('./TrackStates');
+      const fading = new FadingOutState(playlistAudiotrack, playlistAudiotrack.trackOptions, { assetEnvelope: envelope });
+      fading.setNextState();
+      expect(transitioned[0]).toBeInstanceOf(DeadAirState);
     });
   });
 
   describe('replay', () => {
-    it('should replay current track', () => {
-      const mockState = {
-        replay: jest.fn(),
-      } as unknown as ITrackStates;
-      playlistAudiotrack.state = mockState;
+    const envelope = { assetId: 123, fadeInDuration: 1, fadeOutDuration: 2, startFadingOutSecs: 5 } as any;
+    const asset = { id: 123, audio_length_sec: 10, start_time: 0, end_time: 10 } as IDecoratedAsset;
+    let transitioned: any[];
+    beforeEach(() => {
+      const { TrackOptions } = require('./mixer/TrackOptions');
+      playlistAudiotrack.trackOptions = Object.assign(Object.create(TrackOptions.prototype), {
+        randomDeadAir: 2,
+        fadeOutLowerBound: 1,
+      });
+      transitioned = [];
+      jest.spyOn(playlistAudiotrack, 'transition').mockImplementation((next: any) => {
+        transitioned.push(next);
+        playlistAudiotrack.state = next;
+      });
+    });
+    const setPaused = (paused: boolean) =>
+      Object.defineProperty(mockAudioElement, 'paused', { get: () => paused, configurable: true });
+
+    it('does nothing with nothing to replay', () => {
+      playlistAudiotrack.currentAsset = null;
       playlistAudiotrack.replay();
-      expect(mockState.replay).toHaveBeenCalled();
+      expect(transitioned).toHaveLength(0);
     });
 
-    it('should not call state.replay() if state is undefined', () => {
-      playlistAudiotrack.state = undefined;
-      playlistAudiotrack.replay();
-      expect(mockAudioElement.play).not.toHaveBeenCalled();
+    it('fades what is audible quickly, then replays the asset', () => {
+      const { PlayingState, ReplayFadeState, LoadingState } = require('./TrackStates');
+      setPaused(false);
+      playlistAudiotrack.state = new PlayingState(playlistAudiotrack, playlistAudiotrack.trackOptions, { assetEnvelope: envelope });
+      playlistAudiotrack.replay(asset);
+      expect(transitioned[0]).toBeInstanceOf(ReplayFadeState);
+      expect(transitioned[0].replayAsset).toBe(asset);
+      jest.spyOn(playlistAudiotrack, 'pauseAudio').mockImplementation(() => {});
+      transitioned[0].setNextState();
+      expect(transitioned[1]).toBeInstanceOf(LoadingState);
+      expect(transitioned[1].replayAsset).toBe(asset);
     });
 
-    it('should handle undefined state', () => {
-      const playlistTrackLogSpy = jest.spyOn(require('./utils'), 'playlistTrackLog').mockImplementation();
-      playlistAudiotrack.state = undefined;
-      playlistAudiotrack.replay();
-      expect(playlistTrackLogSpy).toHaveBeenCalledWith(`Replaying ${playlistAudiotrack}`);
-      playlistTrackLogSpy.mockRestore();
+    it('logs the end of the asset it cuts off while playing', () => {
+      const { PlayingState } = require('./TrackStates');
+      setPaused(false);
+      const logAssetEnd = jest.fn();
+      playlistAudiotrack.listenEvents = { logAssetEnd } as any;
+      playlistAudiotrack.currentAsset = asset;
+      playlistAudiotrack.state = new PlayingState(playlistAudiotrack, playlistAudiotrack.trackOptions, { assetEnvelope: envelope });
+      playlistAudiotrack.replay(asset);
+      expect(logAssetEnd).toHaveBeenCalledWith(123);
+    });
+
+    it('brings back the asset that just ended, from dead air', () => {
+      const { DeadAirState, LoadingState } = require('./TrackStates');
+      setPaused(true);
+      playlistAudiotrack.state = new DeadAirState(playlistAudiotrack, playlistAudiotrack.trackOptions);
+      playlistAudiotrack.replay(asset);
+      expect(transitioned[0]).toBeInstanceOf(LoadingState);
+      expect(transitioned[0].replayAsset).toBe(asset);
+    });
+
+    it('loads the replay whole, counting the listen that was playing', () => {
+      const { LoadingState } = require('./TrackStates');
+      const countPlayed = jest.spyOn(playlistAudiotrack, 'countPlayed');
+      const loadAsset = jest.spyOn(playlistAudiotrack, 'loadAsset').mockReturnValue(null);
+      const loadNextAsset = jest.spyOn(playlistAudiotrack, 'loadNextAsset');
+      new LoadingState(playlistAudiotrack, playlistAudiotrack.trackOptions, { replayAsset: asset }).play();
+      expect(countPlayed).toHaveBeenCalled();
+      expect(loadAsset).toHaveBeenCalledWith(asset, { whole: true });
+      expect(loadNextAsset).not.toHaveBeenCalled();
     });
   });
 

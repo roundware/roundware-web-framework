@@ -427,6 +427,27 @@ describe("Playlist", () => {
     expect(typeof elapsed).toBe("number");
   });
 
+  test("skip with no track skips every track", () => {
+    const a = { skip: jest.fn() } as unknown as PlaylistAudiotrack;
+    const b = { skip: jest.fn() } as unknown as PlaylistAudiotrack;
+    playlist.trackMap = new Map([[a, null], [b, null]]);
+    playlist.skip();
+    expect(a.skip).toHaveBeenCalled();
+    expect(b.skip).toHaveBeenCalled();
+  });
+
+  test("replay with no track replays the most recently started asset on its track", () => {
+    const track = { replay: jest.fn() } as unknown as PlaylistAudiotrack;
+    const asset = { id: 9 } as any;
+    expect(playlist.canReplay).toBe(false);
+    playlist.replay();
+    expect(track.replay).not.toHaveBeenCalled();
+    playlist.lastStarted = { track, asset };
+    expect(playlist.canReplay).toBe(true);
+    playlist.replay();
+    expect(track.replay).toHaveBeenCalledWith(asset);
+  });
+
   test("skip should call skip on the specified track when it exists", () => {
     const mockTrack = { skip: jest.fn() } as unknown as PlaylistAudiotrack;
     playlist.trackIdMap[1] = mockTrack;

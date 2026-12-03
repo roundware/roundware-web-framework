@@ -6,6 +6,7 @@ import {
   FadingOutState,
   LoadingState,
   PlayingState,
+  ReplayFadeState,
   TimedTrackState,
   WaitingForAssetState,
 } from "../TrackStates";
@@ -47,4 +48,5 @@ export type ITrackStates =
   | FadingInState
   | FadingOutState
   | TimedTrackState
-  | DeadAirState;
+  | DeadAirState
+  | ReplayFadeState;

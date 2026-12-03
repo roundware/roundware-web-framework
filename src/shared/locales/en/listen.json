@@ -43,7 +43,9 @@
 	"mixer": {
 		"soundOn": "Sound on",
 		"soundOff": "Sound off",
-		"skipping": "Remixing audio: skipping ahead!"
+		"skipping": "Remixing audio: skipping ahead!",
+		"skip": "Skip to next recording",
+		"replay": "Replay recording"
 	},
 	"share": {
 		"includeGeo": "Include Current Geo Information"

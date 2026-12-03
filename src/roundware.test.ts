@@ -861,8 +861,10 @@ describe('Roundware', () => {
       expect(() => roundware.kill()).not.toThrow();
     });
 
-    it('should replay current asset', () => {
-      expect(() => roundware.replay()).not.toThrow();
+    it('should replay the most recently started asset', () => {
+      roundware.mixer.playlist = { replay: jest.fn() } as any;
+      roundware.replay();
+      expect(roundware.mixer.playlist!.replay).toHaveBeenCalledWith();
     });
 
     it('should update stream with new data', () => {

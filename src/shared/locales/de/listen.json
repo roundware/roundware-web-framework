@@ -43,7 +43,9 @@
 	"mixer": {
 		"soundOn": "Ton an",
 		"soundOff": "Ton aus",
-		"skipping": "Audio wird neu gemischt: Wir springen vor!"
+		"skipping": "Audio wird neu gemischt: Wir springen vor!",
+		"skip": "Zur nächsten Aufnahme springen",
+		"replay": "Aufnahme erneut abspielen"
 	},
 	"share": {
 		"includeGeo": "Aktuelle Standortdaten einbeziehen"

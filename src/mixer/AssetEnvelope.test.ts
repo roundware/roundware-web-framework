@@ -51,6 +51,14 @@ describe('AssetEnvelope', () => {
     } as IDecoratedAsset;
   });
 
+  test('a replay covers the whole recording, not the track min and max', () => {
+    // 15s recording; the track's durations are 5–10s.
+    const envelope = new AssetEnvelope(mockTrackOptions, mockAsset, { whole: true });
+    expect(envelope.duration).toBe(15);
+    expect(envelope.fadeInDuration).toBeLessThanOrEqual(7.5);
+    expect(envelope.startFadingOutSecs).toBeCloseTo(15 - envelope.fadeInDuration - envelope.fadeOutDuration);
+  });
+
   test('should create AssetEnvelope with valid properties', () => {
     const envelope = new AssetEnvelope(mockTrackOptions, mockAsset);
 
