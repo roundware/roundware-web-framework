@@ -689,10 +689,13 @@ class Roundware {
     return { added, updated };
   }
 
-  /** Whether an active speaker plays everywhere (server docs/027): then
-   *  nowhere is out of range, and the map has no area to keep to. */
+  /** Whether a speaker plays everywhere (server docs/027): then nowhere is
+   *  out of range, and the map has no area to keep to. Every speaker counts:
+   *  the server sends only those to use, the active ones, and on the test
+   *  site of a project showing unreleased content the inactive ones too
+   *  (server docs/021, 2026-12-03). */
   playsEverywhere(): boolean {
-    return this.speakers().some((s) => isGlobalSpeaker(s) && s.is_active !== false);
+    return this.speakers().some((s) => isGlobalSpeaker(s));
   }
 
   /**
@@ -711,9 +714,8 @@ class Roundware {
   isInRange(point?: Point | Feature<Point> | null): boolean {
     if (!point) return true;
     if (this.playsEverywhere()) return true;
-    const shaped = this.speakers().filter(
-      (s) => s.is_active !== false && !isGlobalSpeaker(s) && !!s.shape
-    );
+    // Every speaker the server sent, as in playsEverywhere.
+    const shaped = this.speakers().filter((s) => !isGlobalSpeaker(s) && !!s.shape);
     if (shaped.length === 0) return true;
     const leeway = Math.max(0, Number(this.project?.outOfRangeDistance) || 0);
     let measured = false;

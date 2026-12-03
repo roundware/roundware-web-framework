@@ -403,12 +403,14 @@ describe('Roundware', () => {
         expect(roundware.isInRange(near)).toBe(false);
       });
 
-      it('allows anywhere with no shaped active speaker, or a global one', () => {
+      it('allows anywhere with no shaped speaker, or a global one', () => {
         roundware.project.outOfRangeDistance = 100;
         (roundware as any).speakers = jest.fn().mockReturnValue([]);
         expect(roundware.isInRange(far)).toBe(true);
+        // Every speaker the server sends counts, an inactive one too: it comes
+        // only on a test site showing unreleased content (server docs/021).
         (roundware as any).speakers = jest.fn().mockReturnValue([{ id: 1, is_active: false, shape: square }]);
-        expect(roundware.isInRange(far)).toBe(true);
+        expect(roundware.isInRange(far)).toBe(false);
         (roundware as any).speakers = jest
           .fn()
           .mockReturnValue([{ id: 1, is_active: true, shape: square }, { id: 2, is_active: true, is_global: true }]);
