@@ -26,6 +26,43 @@ app and builds it, so **push the framework before an app change that
 needs it**. The npm package (`0.13.1-beta.4`) predates v3: don't switch the
 app to it (`use-published-framework`) until a v3 version is published.
 
+## What goes where
+
+The framework is used by two apps, the web app (`roundware-web-app-v3`)
+and the native app (`roundware-native-app`), each with its own screens
+(server docs/042). It has three parts, each with its own entry point:
+
+| Part | Folder | Imported as | What it is |
+|---|---|---|---|
+| The core | `src/` (all but the two below) | `roundware-web-framework` | How Roundware behaves: the API client, sessions and listen events, the mixer, playlist and track states, speakers and looping, recording and upload |
+| Native platform | `src/native` | `roundware-web-framework/dist/native` | The core's audio and location on React Native, from modules the app passes in |
+| Shared app code | `src/shared` | `roundware-web-framework/dist/shared` | What both apps agree on: the config (defaults, types, the project merge), the boot config, which screens a project has, listening and speak-tag rules, colors and speaker looks, and the wording in every language |
+
+Each app keeps its own screens: its components, layout and styling.
+
+Two rules keep the parts apart:
+
+- **The core never imports from `src/shared`.** How Roundware plays,
+  records and talks to the server doesn't depend on any app's settings.
+  (`src/shared` may use the core's types.)
+- **`src/shared` has no UI:** no React, no MUI, no `window` or `document`.
+  It's plain TypeScript, so the web app and the native app can both use
+  it.
+
+Where a change goes:
+
+- **How Roundware behaves** goes in the core. For example, Skip and Replay:
+  how the mixer moves between recordings.
+- **A setting, a rule or wording both apps share** goes in `src/shared`.
+  For example, `ui.mapHeader` and its default, or the label "Skip to next
+  recording".
+- **How a screen looks** goes in the app. For example, the web app's
+  `MapHeader.tsx`.
+
+A new setting for one app's screens still gets its default and type in
+`src/shared`, so there's one config for both apps. Push the framework
+before the app change that reads it.
+
 (The samples below describe the v2 API and are out of date.)
 
 ## Code Samples
