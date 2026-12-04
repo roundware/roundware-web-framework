@@ -28,6 +28,8 @@ export interface IBootBranding {
 	welcome_audio_url?: string | null;
 	sponsor_logos_urls?: string[];
 	click_tracks_urls?: string[];
+	// The listen map's header bar (config ui.mapHeader).
+	map_header_url?: string | null;
 	// The Home screen (server docs/025).
 	home_background_url?: string | null;
 	home_listen_image_url?: string | null;

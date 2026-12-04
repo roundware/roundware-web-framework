@@ -374,6 +374,13 @@ export type IConfig = {
       };
     };
 
+    /** A bar above the listen map: the logo, the project's title, Help and
+     *  Info (admin: Look & Feel, Map). Off: the logo and a Help/Info pill
+     *  float on the map. Its image is the branding file map_header. */
+    mapHeader: {
+      enabled: boolean;
+    };
+
     /** The Sound button's side buttons on the map (admin: Look & Feel, Map). */
     listenTransport: {
       /** Skip to next recording: every track fades out what it plays and

@@ -355,6 +355,10 @@ export function configDefaults(project: ConfigProject): IConfig {
         },
       },
 
+      mapHeader: {
+        enabled: false,
+      },
+
       listenTransport: {
         includeSkipForwardButton: false,
         includeSkipBackButton: false,
