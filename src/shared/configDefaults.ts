@@ -182,13 +182,13 @@ export function configDefaults(project: ConfigProject): IConfig {
         walkingMin: 18, // Minimum zoom level in walking mode (allows zooming out a few levels)
       },
       speakerDisplay: "polygons",
-      // Colors here may name a theme role — "brand", "backdrop", "card", or
-      // with an opacity, "brand/25" — so the defaults follow the project's
-      // branding (theme/roleColors.ts). A hex color in ui_config_json still
+      // Colors here may name a theme role — "accent", "base", "text" (the
+      // text on the base), or with an opacity, "accent/25" — so the defaults
+      // follow the project's branding (theme/roleColors.ts). A hex color in ui_config_json still
       // overrides any of them, and a speaker's own colors win over all.
       speakerPolygonColors: [
-        ["brand/25", "brand"],
-        ["backdrop/25", "backdrop"],
+        ["accent/25", "accent"],
+        ["base/25", "base"],
       ],
       speakerDisplayDefaults: {
         strokeWeight: 2,
@@ -203,15 +203,15 @@ export function configDefaults(project: ConfigProject): IConfig {
         playing: {
           fill_color: null,           // keep speaker's DB color
           fill_opacity: 0.2,
-          stroke_color: "backdrop",   // backdrop-color border when playing
+          stroke_color: "base",       // base-color border when playing
           stroke_opacity: 1.0,
           stroke_weight: 2,
           z_index_boost: 2000,
         },
         current_session: {
-          fill_color: "brand",        // your own contribution: brand fill…
+          fill_color: "accent",       // your own contribution: accent fill…
           fill_opacity: 0.4,
-          stroke_color: "card",       // …with a card-color border
+          stroke_color: "text",       // …with a border in the text-on-base color
           stroke_opacity: 1.0,
           stroke_weight: 3,
           z_index_boost: 2500,
@@ -219,7 +219,7 @@ export function configDefaults(project: ConfigProject): IConfig {
         recent: {
           fill_color: null,           // keep speaker's DB color
           fill_opacity: null,         // keep idle opacity
-          stroke_color: "brand",      // brand border highlight
+          stroke_color: "accent",     // accent border highlight
           stroke_opacity: 0.3,
           stroke_weight: 1,
           z_index_boost: 0,
@@ -245,7 +245,7 @@ export function configDefaults(project: ConfigProject): IConfig {
       },
       // Extra polygon layers for session-created speakers (not style overrides)
       sessionCreatedRenderEffects: {
-        inner_stroke_color: "card",
+        inner_stroke_color: "text",
         inner_stroke_opacity: 0.0,
         outer_glow_color: "auto",     // "auto" uses stroke color
         outer_glow_opacity: 0.3,
@@ -270,7 +270,7 @@ export function configDefaults(project: ConfigProject): IConfig {
         // === MARKER STYLING ===
         markers: {
           size: 2,
-          borderColor: "card",
+          borderColor: "text",
           borderWeight: 2,
           fill: "auto",
           opacity: 1.0,
@@ -280,7 +280,7 @@ export function configDefaults(project: ConfigProject): IConfig {
         // === LINE STYLING ===
         lines: {
           weight: 0.5,
-          color: "card",
+          color: "text",
           opacity: 0.3,
           zIndex: 1000,
         },
@@ -357,6 +357,7 @@ export function configDefaults(project: ConfigProject): IConfig {
 
       mapHeader: {
         enabled: false,
+        darkening: 30,
       },
 
       listenTransport: {

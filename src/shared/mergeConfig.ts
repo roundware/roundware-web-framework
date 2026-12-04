@@ -7,7 +7,7 @@ import { cloneDeep, isArray, mergeWith } from 'lodash';
 import type { IConfig } from './configTypes';
 import type { IUIConfigJSON } from './serverConfig';
 import { speakerModeFor } from './speakerMode';
-import { resolveRoleColors } from './theme/roleColors';
+import { RolePalette, resolveRoleColors } from './theme/roleColors';
 
 /**
  * lodash merge combines arrays *by index*, which is wrong for config: a server
@@ -99,11 +99,12 @@ function speakerModeDefault(projectData: Record<string, any>, loopingMode: strin
 export function mergeProjectConfig(
 	localConfig: IConfig,
 	projectData: Record<string, any> | undefined,
-	palette?: { primary?: string; secondary?: string; background?: string }
+	palette?: RolePalette
 ): { config: IConfig; serverConfig: IUIConfigJSON | null } {
-	// Map colors may name a theme role ("brand", "backdrop/25", …) so their
+	// Map colors may name a theme role ("accent", "base/25", …) so their
 	// defaults follow the project's branding; turn those into colors here,
-	// once, so nothing downstream has to know (theme/roleColors.ts).
+	// once, so nothing downstream has to know (theme/roleColors.ts). The
+	// palette is the colors in use: light or dark, worked out (colorsFor).
 	const withColors = (config: IConfig): IConfig => ({
 		...config,
 		map: resolveRoleColors(config.map, palette),

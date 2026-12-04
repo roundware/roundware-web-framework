@@ -379,6 +379,9 @@ export type IConfig = {
      *  float on the map. Its image is the branding file map_header. */
     mapHeader: {
       enabled: boolean;
+      /** With a header image: how dark it is made under the title and
+       *  icons, as a percentage (0–85), as for the splash and Home images. */
+      darkening: number;
     };
 
     /** The Sound button's side buttons on the map (admin: Look & Feel, Map). */

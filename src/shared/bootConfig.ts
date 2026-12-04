@@ -38,7 +38,7 @@ export interface IBootBranding {
 	home_listen_label?: string;
 	home_speak_label?: string;
 	theme: {
-		palette?: { primary?: string; secondary?: string; background?: string };
+		palette?: { primary?: string; secondary?: string; onPrimary?: string; onSecondary?: string };
 		mode?: 'dark' | 'light';
 		fontFamily?: string;
 	} & Record<string, unknown>;
@@ -88,7 +88,7 @@ export interface IBootConfig {
 	// The look: the project's colors and font over the Roundware defaults,
 	// always complete (server docs/015). Absent in dev mode.
 	theme?: {
-		palette?: { primary?: string; secondary?: string; background?: string };
+		palette?: { primary?: string; secondary?: string; onPrimary?: string; onSecondary?: string };
 		fontFamily?: string;
 		style?: Partial<IThemeStyle>;
 		/** Null when headings use the text font. */

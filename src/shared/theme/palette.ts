@@ -1,5 +1,5 @@
-// The project's colors and style choices worked out for drawing: text that
-// reads on each color, light or dark mode, and the style choices as sizes
+// The project's colors and style choices worked out for drawing: the text on
+// each color, light or dark mode, and the style choices as sizes
 // (server docs/015). Shared by the web app's MUI theme (src/styles) and the
 // native app's theme. Moved from the web app's src/styles/index.ts.
 import { DEFAULT_STYLE, DEFAULT_THEME, IThemeSettings, IThemeStyle } from './defaults';
@@ -43,38 +43,86 @@ export const standOut = (color: string, on: string, toward: string): string => {
 	return c;
 };
 
-export type Palette = Pick<IThemeSettings, 'primary' | 'secondary' | 'background'>;
+/** The colors a project chose: Accent and Base, and the text on each
+ *  (absent: automatic). */
+export type Palette = Pick<IThemeSettings, 'primary' | 'secondary' | 'onPrimary' | 'onSecondary'>;
+
+/** Automatic text on a color, one rule everywhere (2026-12-04): white when it
+ *  stands out 3:1, as MUI's contrastText picks, else near-black (#212121 is
+ *  MUI's rgba(0,0,0,.87) on white, as a solid color). */
+export const contrastTextOn = (hex: string): string => (contrast('#ffffff', hex) >= 3 ? '#ffffff' : '#212121');
+
+/** A dark surface: one whose automatic text is white. */
+export const isDarkSurface = (hex: string): boolean => contrast('#ffffff', hex) >= 3;
+
+/** A hex color as rgba() at an opacity. */
+export const withAlpha = (hex: string, a: number): string => `rgba(${rgbOf(hex).join(', ')}, ${a})`;
+
+/** The project's colors worked out for drawing. */
+export interface Colors {
+	/** Accent, for the mode. */
+	primary: string;
+	/** Base, for the mode. */
+	secondary: string;
+	/** Text on the Accent: chosen, or automatic. */
+	onPrimary: string;
+	/** Text on the Base: chosen, or automatic. */
+	onSecondary: string;
+	/** The Accent where it is a thin mark or text on the Base (a tab's
+	 *  underline, step bars, a checkbox, a slider): the Accent when it stands
+	 *  out 3:1 there, else the text on base. Filled Accent buttons carry their
+	 *  own text and use the Accent itself. */
+	accentOnBase: string;
+	/** Whether the Base is dark (its automatic text is white). */
+	dark: boolean;
+}
+
+/** A chosen text color when it reads on `on` (4.5:1, WCAG's body text), or
+ *  always when `keep`; else automatic. */
+const textFor = (chosen: string | null | undefined, on: string, keep: boolean): string =>
+	chosen && (keep || contrast(chosen, on) >= 4.5) ? chosen : contrastTextOn(on);
 
 /**
  * The project's colors in light or dark mode (server docs/015). Authors
- * choose one set of colors; whichever mode the Card color already is stays
- * exactly as chosen, and the other is worked out from it:
+ * choose one set; whichever mode the Base color already is stays exactly as
+ * chosen, and the other is worked out from it:
  *
- *   dark   cards near-black, tinted toward the Brand color; a light
- *          Backdrop darkened; the Brand color lightened if it would vanish
- *   light  cards near-white, tinted the same way; the Brand color darkened
- *          if it would vanish. The Backdrop stays: light cards on a dark
- *          backdrop is the default look.
+ *   dark   the Base near-black, keeping a little of its hue; the Accent
+ *          lightened if it would vanish on it
+ *   light  the Base near-white, the same way; the Accent darkened if it
+ *          would vanish
+ *
+ * A chosen text color stays as chosen in the project's own colors (the admin
+ * warns when it reads poorly); in a worked-out mode it is kept only where it
+ * still reads, else it is automatic.
  */
-export const colorsFor = (colors: Palette, mode: 'light' | 'dark' | null): Palette => {
-	if (!mode || isLightColor(colors.background) === (mode === 'light')) return colors;
-	if (mode === 'dark') {
-		const background = mix('#1A1B1F', colors.primary, 0.08);
-		return {
-			background,
-			secondary: isLightColor(colors.secondary) ? mix('#0E0F12', colors.secondary, 0.25) : colors.secondary,
-			primary: standOut(colors.primary, background, '#ffffff'),
-		};
+export const colorsFor = (chosen: Palette, mode: 'light' | 'dark' | null): Colors => {
+	let { primary, secondary } = chosen;
+	const derived = !!mode && isDarkSurface(secondary) !== (mode === 'dark');
+	if (derived && mode === 'dark') {
+		secondary = mix('#121317', secondary, 0.2);
+		primary = standOut(primary, secondary, '#ffffff');
+	} else if (derived) {
+		secondary = mix('#FFFFFF', secondary, 0.06);
+		primary = standOut(primary, secondary, '#000000');
 	}
-	const background = mix('#FFFFFF', colors.primary, 0.04);
-	return { background, secondary: colors.secondary, primary: standOut(colors.primary, background, '#000000') };
+	const onSecondary = textFor(chosen.onSecondary, secondary, !derived);
+	return {
+		primary,
+		secondary,
+		onPrimary: textFor(chosen.onPrimary, primary, !derived),
+		onSecondary,
+		accentOnBase: contrast(primary, secondary) >= 3 ? primary : onSecondary,
+		dark: isDarkSurface(secondary),
+	};
 };
 
-/** Text colors that read on a surface of the given color. */
-export const textOn = (hex: string) =>
-	isLightColor(hex)
-		? { primary: 'rgba(0, 0, 0, 0.87)', secondary: 'rgba(0, 0, 0, 0.6)', disabled: 'rgba(0, 0, 0, 0.38)' }
-		: { primary: '#ffffff', secondary: 'rgba(255, 255, 255, 0.7)', disabled: 'rgba(255, 255, 255, 0.5)' };
+/** Text in three strengths (main, softer, disabled) from one text color. */
+export const textShades = (on: string) => ({
+	primary: on,
+	secondary: withAlpha(on, 0.72),
+	disabled: withAlpha(on, 0.4),
+});
 
 // The style choices as sizes (server core/theme.py STYLE_CHOICES). "slight",
 // "rounded", "upper" and "standard" reproduce the look from before the
@@ -95,25 +143,16 @@ export const pickStyle = (style: Partial<IThemeStyle> | undefined): IThemeStyle 
 	return s;
 };
 
-/** Text on a filled color, as MUI's contrastText picks it: white when it
- *  stands out 3:1, else near-black. */
-export const contrastTextOn = (hex: string): string =>
-	contrast('#ffffff', hex) >= 3 ? '#ffffff' : 'rgba(0, 0, 0, 0.87)';
-
 /** A project's look, worked out for an app that draws it itself (the native
  *  app): the web app's MUI theme holds the same values. */
-export interface Look {
-	/** Brand, Backdrop and Card colors, for the mode. */
-	primary: string;
-	secondary: string;
-	background: string;
-	/** Text on a Brand-colored button. */
-	onPrimary: string;
-	/** Text drawn straight onto the backdrop. */
+export interface Look extends Colors {
+	/** Text on the Base (onSecondary), the name the native app reads. */
 	onBackdrop: string;
-	/** Text on cards: main, softer, disabled. */
+	/** The Base color, under the name of the Card color it replaced
+	 *  (2026-12-04), which the native app's listen screen still reads. */
+	background: string;
+	/** Text on the Base in three strengths: main, softer, disabled. */
 	text: { primary: string; secondary: string; disabled: string };
-	dark: boolean;
 	fontFamily: string;
 	headingFontFamily: string | null;
 	style: IThemeStyle;
@@ -125,6 +164,14 @@ export interface Look {
 	splashDarkening: number;
 	homeDarkening: number;
 }
+
+/** The saved palette over the defaults; text colors only when set. */
+export const chosenPalette = (saved: Partial<Palette> | undefined): Palette => ({
+	primary: saved?.primary || DEFAULT_THEME.primary,
+	secondary: saved?.secondary || DEFAULT_THEME.secondary,
+	onPrimary: saved?.onPrimary || null,
+	onSecondary: saved?.onSecondary || null,
+});
 
 const darkening = (value: string | undefined): number => {
 	const n = Number(value ?? 55);
@@ -147,19 +194,13 @@ export function resolveLook(
 		| undefined,
 	mode: 'light' | 'dark' | null = null
 ): Look {
-	const chosen: Palette = { primary: DEFAULT_THEME.primary, secondary: DEFAULT_THEME.secondary, background: DEFAULT_THEME.background };
-	(Object.keys(chosen) as (keyof Palette)[]).forEach((k) => {
-		const v = theme?.palette?.[k];
-		if (v) chosen[k] = v;
-	});
-	const c = colorsFor(chosen, mode);
+	const c = colorsFor(chosenPalette(theme?.palette), mode);
 	const style = pickStyle(theme?.style);
 	return {
 		...c,
-		onPrimary: contrastTextOn(c.primary),
-		onBackdrop: isLightColor(c.secondary) ? '#000000' : '#ffffff',
-		text: textOn(c.background),
-		dark: !isLightColor(c.background),
+		onBackdrop: c.onSecondary,
+		background: c.secondary,
+		text: textShades(c.onSecondary),
 		fontFamily: theme?.fontFamily || DEFAULT_THEME.fontFamily,
 		headingFontFamily: theme?.headingFontFamily || null,
 		style,

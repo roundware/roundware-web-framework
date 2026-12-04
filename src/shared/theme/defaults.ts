@@ -6,13 +6,18 @@
 // defaults included, so in a deployed app these values are never read. They
 // cover local dev mode, which boots without /config/. Keep the two in step.
 
+// Two colors and the text on each (2026-12-04, server docs/015's color
+// audit). Until then a third, `background` ("Card color"), colored pop-ups
+// and panels; they use the Base color now.
 export interface IThemeSettings {
-	/** Brand color: buttons, highlights, anything you can tap. */
+	/** Accent color: buttons, highlights, anything on or selected. */
 	primary: string;
-	/** Backdrop color: behind the intro, the recording steps, full-screen messages. */
+	/** Base color: every screen, pop-up and menu, and the buttons on the map. */
 	secondary: string;
-	/** Card color: cards and panels on the backdrop or the map. */
-	background: string;
+	/** Text on the Accent color; absent means automatic (white or black). */
+	onPrimary?: string | null;
+	/** Text on the Base color; absent means automatic. */
+	onSecondary?: string | null;
 	/** A Google Fonts family name. */
 	fontFamily: string;
 }
@@ -20,7 +25,6 @@ export interface IThemeSettings {
 export const DEFAULT_THEME: IThemeSettings = {
 	primary: '#5B8ED6',
 	secondary: '#15233A',
-	background: '#FFFFFF',
 	fontFamily: 'Inria Sans',
 };
 

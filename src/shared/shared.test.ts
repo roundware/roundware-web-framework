@@ -138,36 +138,63 @@ describe("fetchBootConfig", () => {
 });
 
 describe("resolveLook", () => {
-  const { resolveLook, modeFor, isLightColor } = require("./theme/palette");
+  const { resolveLook, modeFor, colorsFor, contrast } = require("./theme/palette");
 
   it("is the Roundware default without a theme", () => {
     const look = resolveLook(undefined);
     expect(look.primary).toBe("#5B8ED6");
+    expect(look.secondary).toBe("#15233A");
     expect(look.fontFamily).toBe("Inria Sans");
     expect(look.onBackdrop).toBe("#ffffff");
-    expect(look.dark).toBe(false);
+    expect(look.text.primary).toBe("#ffffff");
+    expect(look.dark).toBe(true);
     expect(look.buttonRadius).toBe(12);
     expect(look.splashDarkening).toBe(0.55);
   });
 
   it("takes the project's colors, style and darkening", () => {
     const look = resolveLook({
-      palette: { primary: "#ffee00", secondary: "#f4f4f4", background: "#101010" },
+      palette: { primary: "#ffee00", secondary: "#f4f4f4" },
       style: { buttons: "pill", corners: "square", splashDarkening: "20" },
     });
-    expect(look.onPrimary).toBe("rgba(0, 0, 0, 0.87)");
-    expect(look.onBackdrop).toBe("#000000");
-    expect(look.dark).toBe(true);
-    expect(look.text.primary).toBe("#ffffff");
+    expect(look.onPrimary).toBe("#212121");
+    expect(look.onBackdrop).toBe("#212121");
+    expect(look.dark).toBe(false);
     expect(look.buttonRadius).toBe(999);
     expect(look.cornerRadius).toBe(0);
     expect(look.splashDarkening).toBe(0.2);
   });
 
-  it("works out dark mode from light colors", () => {
-    const look = resolveLook(undefined, "dark");
-    expect(look.dark).toBe(true);
-    expect(isLightColor(look.background)).toBe(false);
+  it("uses one rule for automatic text: a mid gray gets white", () => {
+    const c = colorsFor({ primary: "#5B8ED6", secondary: "#808080" }, null);
+    expect(c.onSecondary).toBe("#ffffff");
+    expect(c.dark).toBe(true);
+  });
+
+  it("keeps a chosen text color in the project's own colors", () => {
+    const c = colorsFor({ primary: "#5B8ED6", secondary: "#15233A", onSecondary: "#f0e6d2", onPrimary: "#15233A" }, null);
+    expect(c.onSecondary).toBe("#f0e6d2");
+    expect(c.onPrimary).toBe("#15233A");
+  });
+
+  it("drops a chosen text color in a worked-out mode where it doesn't read", () => {
+    // Light text on the default navy; light mode makes the base near-white.
+    const c = colorsFor({ primary: "#5B8ED6", secondary: "#15233A", onSecondary: "#f0e6d2" }, "light");
+    expect(c.dark).toBe(false);
+    expect(c.onSecondary).toBe("#212121");
+  });
+
+  it("uses the accent on the base only where it stands out", () => {
+    const reads = colorsFor({ primary: "#5B8ED6", secondary: "#15233A" }, null);
+    expect(reads.accentOnBase).toBe("#5B8ED6");
+    const vanishes = colorsFor({ primary: "#1d2b45", secondary: "#15233A" }, null);
+    expect(vanishes.accentOnBase).toBe("#ffffff");
+  });
+
+  it("works out light mode from dark colors, the accent still standing out", () => {
+    const look = resolveLook(undefined, "light");
+    expect(look.dark).toBe(false);
+    expect(contrast(look.primary, look.secondary)).toBeGreaterThanOrEqual(3);
   });
 
   it("follows the device only when the project says auto", () => {
@@ -176,5 +203,24 @@ describe("resolveLook", () => {
     expect(modeFor("colors", true)).toBeNull();
     expect(modeFor(undefined, true)).toBeNull();
     expect(modeFor("dark", false)).toBe("dark");
+  });
+});
+
+describe("role colors", () => {
+  const { resolveRole } = require("./theme/roleColors");
+  const palette = { primary: "#5B8ED6", secondary: "#15233A" };
+
+  it("turns role names into the colors in use", () => {
+    expect(resolveRole("accent", palette)).toBe("#5B8ED6");
+    expect(resolveRole("base/25", palette)).toBe("#15233A40");
+    expect(resolveRole("text", palette)).toBe("#ffffff");
+    expect(resolveRole("text", { ...palette, onSecondary: "#f0e6d2" })).toBe("#f0e6d2");
+    expect(resolveRole("#123456", palette)).toBe("#123456");
+  });
+
+  it("still reads the names saved before 2026-12-04", () => {
+    expect(resolveRole("brand", palette)).toBe("#5B8ED6");
+    expect(resolveRole("backdrop", palette)).toBe("#15233A");
+    expect(resolveRole("card", palette)).toBe("#ffffff");
   });
 });
