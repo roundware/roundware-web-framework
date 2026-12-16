@@ -1,5 +1,6 @@
 // see https://github.com/loafofpiecrust/roundware-ios-framework-v2/blob/client-mixing/RWFramework/RWFramework/Playlist/SortMethod.swift
 
+import type { OrderingType } from "./types";
 import { IAssetData } from "./types/asset";
 
 /**
@@ -31,21 +32,24 @@ export function sortByWeight(assetsArray: IAssetData[]) {
 }
 
 /**
-Sort assets destructively, in descending order of current number of likes.
-@TODO Not implemented yet
-*/
+ Sort assets destructively by their number of likes, fewest first, as
+ sortByWeight does by weight: the pool takes its next asset from the end
+ (AssetPool.nextForTrack), so the most liked play first. Assets with the
+ same number of likes are shuffled among themselves, so they don't always
+ play in one order. No likes from the server counts as 0.
+ */
 export function sortByLikes(assetsArray: IAssetData[]) {
-  // eslint-disable-line no-unused-vars
-  console.warn("sortByLikes not implemented yet");
-  return assetsArray; // TODO: implement sortByLikes
+  sortRandomly(assetsArray);
+  assetsArray.sort((a, b) => (a.likes ?? 0) - (b.likes ?? 0)); // stable: ties stay shuffled
 }
 
 export function sortByProjectDefault(
-  ordering: "by_weight" | "by_likes" | "random"
+  ordering: OrderingType
 ): (assetArray: IAssetData[]) => void {
   switch (ordering) {
     case "by_weight":
       return sortByWeight;
+    case "by_like":
     case "by_likes":
       return sortByLikes;
     case "random":

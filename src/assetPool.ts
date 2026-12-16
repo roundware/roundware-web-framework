@@ -24,6 +24,7 @@ const REFRESHED_FIELDS = [
   "path",
   "volume",
   "weight",
+  "likes",
   "description",
   "tag_ids",
   "submitted",
@@ -85,16 +86,22 @@ export class AssetPool {
     // New assets are added. One already in the pool keeps its playback state
     // (play count, last listen, paused) but takes the server's latest values:
     // a moving asset's position (server docs/030), and edits.
+    let likesChanged = false;
     newAssets.forEach((asset) => {
       const existing = this.assets.find((a) => a.id === asset.id);
       if (!existing) {
         this.add(asset);
         return;
       }
+      if ((asset.likes ?? 0) !== (existing.likes ?? 0)) likesChanged = true;
       for (const key of REFRESHED_FIELDS) {
         if (key in asset) (existing as any)[key] = (asset as any)[key];
       }
     });
+    // Played by likes, the order follows them as listeners like recordings.
+    if (likesChanged && ["by_like", "by_likes"].includes(this.mixParams.ordering ?? "")) {
+      this.sortAssets();
+    }
   }
 
   /** Everything the filters go by, for this track now. The listener's tags
@@ -148,20 +155,28 @@ export class AssetPool {
     interface IRankedAssets {
       [rank: number]: IDecoratedAsset[];
     }
-    const rankedAssets = this.assets.reduce(
-      (rankings: IRankedAssets, asset) => {
+    const rank = (params: IMixParams) =>
+      this.assets.reduce((rankings: IRankedAssets, asset) => {
         if (filterOutAssets.includes(asset)) return rankings;
 
-        const rank = this.filterChain(asset, mixParams);
+        const rank = this.filterChain(asset, params);
 
         if (rank !== false) {
           rankings[rank] = rankings[rank] || [];
           rankings[rank].push(asset);
         }
         return rankings;
-      },
-      {}
-    );
+      }, {});
+
+    let rankedAssets = rank(mixParams);
+    // Repeat Mode "continuous" (v2's recording_collection.py): once
+    // everything nearby has played, it plays again. So when the repeat rules
+    // (Repeat Recordings, Banned duration) are all that leave nothing, look
+    // again without them; the least played comes first, as always. "stop"
+    // leaves the track waiting for something new.
+    if (!Object.keys(rankedAssets).length && mixParams.repeatMode === "continuous") {
+      rankedAssets = rank({ ...mixParams, ignoreRepeats: true });
+    }
 
     const rankingGroups = Object.keys(rankedAssets).map((a) =>
       Number.parseInt(a)

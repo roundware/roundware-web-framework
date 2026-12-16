@@ -1,11 +1,12 @@
 import { sortByProjectDefault } from "./sortMethods";
+import type { OrderingType } from "./types";
 import { IAssetData } from "./types/asset";
 
 function mapSortMethods(
-  sortMethodNames: ("random" | "by_weight" | "by_likes" | string)[]
+  sortMethodNames: (OrderingType | string)[]
 ): ((assetData: IAssetData[]) => unknown)[] {
   return sortMethodNames.map((name) =>
-    sortByProjectDefault(name as "random" | "by_weight" | "by_likes")
+    sortByProjectDefault(name as OrderingType)
   );
 }
 
@@ -15,8 +16,8 @@ export class AssetSorter {
     sortMethods,
     ordering = "random",
   }: {
-    sortMethods?: ("random" | "by_weight" | "by_likes" | string)[];
-    ordering?: "random" | "by_weight" | "by_likes";
+    sortMethods?: (OrderingType | string)[];
+    ordering?: OrderingType;
   }) {
     if (!sortMethods?.length) {
       this.sortMethods = [sortByProjectDefault(ordering)];

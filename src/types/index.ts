@@ -13,8 +13,19 @@ export type Coordinates = {
  */
 export type GeoListenModeType = 0 | 1 | 2;
 
+/** The project's Playback Ordering. The server and the Admin say "by_like"
+ *  (as v2 did); "by_likes" is this framework's older spelling, still taken. */
+export type OrderingType = "random" | "by_weight" | "by_like" | "by_likes";
+
 export type IMixParams = {
-  ordering?: "by_likes" | "by_weight" | "random";
+  ordering?: OrderingType;
+  /** The project's Repeat Mode (v2's recording_collection.py): once
+   *  everything nearby has played, "continuous" plays it again, "stop" (the
+   *  default) plays nothing more until something new is near. */
+  repeatMode?: "stop" | "continuous";
+  /** Set by AssetPool.nextForTrack under continuous repeat mode, for its
+   *  second look: the repeat rules (timedRepeatFilter) let everything by. */
+  ignoreRepeats?: boolean;
   listenerPoint?: Feature<Point>;
   timedAssetPriority?: IAudioData[`timed_asset_priority`];
   listenerLocation?: Coordinates;

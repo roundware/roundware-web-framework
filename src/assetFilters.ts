@@ -261,8 +261,10 @@ export const timedRepeatFilter =
   () =>
   (
     asset: IDecoratedAsset,
-    { bannedDuration = 600, repeatRecordings }: IMixParams
+    { bannedDuration = 600, repeatRecordings, ignoreRepeats }: IMixParams
   ): number | false => {
+    // Continuous repeat mode's second look (AssetPool.nextForTrack).
+    if (ignoreRepeats) return ASSET_PRIORITIES.LOWEST;
     let { lastListenTime, playCount = 0 } = asset;
 
     // repeat recordings check

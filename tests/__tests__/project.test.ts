@@ -79,6 +79,7 @@ describe("Project", () => {
         geoListenMode: GeoListenMode.MANUAL,
         recordingRadius: 50,
         ordering: "by_likes",
+        repeatMode: "stop",
       });
     });
 
@@ -127,6 +128,7 @@ describe("Project", () => {
         geoListenMode: GeoListenMode.DISABLED,
         recordingRadius: 100,
         ordering: "by_weight",
+        repeatMode: "stop",
       });
     });
 
@@ -144,6 +146,15 @@ describe("Project", () => {
       );
   
       consoleSpy.mockRestore();
+    });
+
+    it("passes the project's Repeat Mode on, continuous or stop", async () => {
+      for (const [repeat_mode, repeatMode] of [["continuous", "continuous"], ["stop", "stop"], ["", "stop"]]) {
+        mockApiClient.get.mockResolvedValueOnce({ ordering: "by_like", repeat_mode });
+        await project.connect();
+        expect(project.mixParams).toMatchObject({ ordering: "by_like", repeatMode });
+        project.mixParams = {};
+      }
     });
 
     it("should preserve existing mixParams while updating geoListenMode", async () => {
@@ -193,6 +204,7 @@ describe("Project", () => {
         geoListenMode: GeoListenMode.MANUAL,
         recordingRadius: 200,
         ordering: "random",
+        repeatMode: "stop",
         customParam: "customValue",
       });
     });

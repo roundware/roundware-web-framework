@@ -38,16 +38,15 @@ describe("sortMethods", () => {
     ]);
   });
 
-  test(`should warn "not implement yet" when sortByLikes`, () => {
-    console.warn = jest.fn();
-    sortByLikes([]);
-    expect(console.warn).toHaveBeenCalledWith(
-      "sortByLikes not implemented yet"
-    );
+  test(`sortByLikes should sort by likes, fewest first (src/repeatModeAndLikes.test.ts has more)`, () => {
+    const testAssets = [{ likes: 3 }, { likes: 1 }, { likes: 2 }];
+    sortByLikes(testAssets as IAssetData[]);
+    expect(testAssets).toEqual([{ likes: 1 }, { likes: 2 }, { likes: 3 }]);
   });
 
   test(`should return appropriate sort function from given ordering`, () => {
     expect(sortByProjectDefault("by_weight")).toBe(sortByWeight);
+    expect(sortByProjectDefault("by_like")).toBe(sortByLikes);
     expect(sortByProjectDefault("by_likes")).toBe(sortByLikes);
     expect(sortByProjectDefault("random")).toBe(sortRandomly);
   });

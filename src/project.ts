@@ -96,6 +96,7 @@ export class Project {
           : GeoListenMode.DISABLED,
         recordingRadius: data.recording_radius,
         ordering: data.ordering,
+        repeatMode: data.repeat_mode === "continuous" ? "continuous" : "stop",
         ...this.mixParams,
       };
 

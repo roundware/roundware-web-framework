@@ -16,6 +16,9 @@ export interface IAssetData {
    *  team gave another date. Missing from servers before 2026-10-28. */
   recorded_at?: string | Date;
   weight: number;
+  /** How many listening sessions liked it (the server counts one like per
+   *  session). Missing from servers before 2026-12-16, which read as 0. */
+  likes?: number;
 
   start_time: number;
   end_time: number;
