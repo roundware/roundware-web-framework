@@ -100,6 +100,7 @@ export class Mixer {
       });
     }
     this.mixParams = { ...this.mixParams, ...params };
+    this.assetPool?.setOrdering(params.ordering);
     this.playlist?.updateParams(params);
 
     // Create the SpeakerEngine on the first location update so that

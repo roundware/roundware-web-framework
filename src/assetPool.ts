@@ -7,7 +7,7 @@ import {
 import { AssetSorter } from "./assetSorter";
 import { InvalidArgumentError } from "./errors/app.errors";
 import { PlaylistAudiotrack } from "./playlistAudioTrack";
-import { ILookupTable, IMixParams, ITimedAssetData } from "./types";
+import { ILookupTable, IMixParams, ITimedAssetData, OrderingType } from "./types";
 import { IAssetData, IDecoratedAsset } from "./types/asset";
 import { cleanAudioURL, coordsToPoints } from "./utils";
 
@@ -39,6 +39,9 @@ export class AssetPool {
     mixParams: IMixParams
   ) => AssetPriorityType;
   assets: IDecoratedAsset[] = [];
+  /** Sort methods given to the constructor take the place of the project's
+   *  Playback Ordering (setOrdering). */
+  private sortMethodsGiven: boolean;
 
   constructor({
     assets = [],
@@ -56,6 +59,7 @@ export class AssetPool {
     sortMethods?: string[];
     mixParams?: IMixParams;
   }) {
+    this.sortMethodsGiven = sortMethods.length > 0;
     this.assetSorter = new AssetSorter({
       sortMethods,
       ...mixParams,
@@ -86,22 +90,36 @@ export class AssetPool {
     // New assets are added. One already in the pool keeps its playback state
     // (play count, last listen, paused) but takes the server's latest values:
     // a moving asset's position (server docs/030), and edits.
-    let likesChanged = false;
+    let orderChanged = false;
     newAssets.forEach((asset) => {
       const existing = this.assets.find((a) => a.id === asset.id);
       if (!existing) {
         this.add(asset);
         return;
       }
-      if ((asset.likes ?? 0) !== (existing.likes ?? 0)) likesChanged = true;
+      if ((asset.likes ?? 0) !== (existing.likes ?? 0) || asset.weight !== existing.weight) {
+        orderChanged = true;
+      }
       for (const key of REFRESHED_FIELDS) {
         if (key in asset) (existing as any)[key] = (asset as any)[key];
       }
     });
-    // Played by likes, the order follows them as listeners like recordings.
-    if (likesChanged && ["by_like", "by_likes"].includes(this.mixParams.ordering ?? "")) {
+    // Played by likes or weight, the order follows new likes and edits.
+    if (orderChanged && ["by_like", "by_likes", "by_weight"].includes(this.mixParams.ordering ?? "")) {
       this.sortAssets();
     }
+  }
+
+  /** The project's Playback Ordering. The pool is made with the mixer, when
+   *  the Roundware client is, before the project's settings have arrived:
+   *  they come later, through Mixer.updateParams. Until 2026-12-16 they
+   *  never reached the pool, so every project played in random order. */
+  setOrdering(ordering?: OrderingType) {
+    if (!ordering || ordering === this.mixParams.ordering) return;
+    this.mixParams = { ...this.mixParams, ordering };
+    if (this.sortMethodsGiven) return;
+    this.assetSorter = new AssetSorter({ ordering });
+    this.sortAssets();
   }
 
   /** Everything the filters go by, for this track now. The listener's tags

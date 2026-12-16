@@ -1,4 +1,4 @@
-// The project's Repeat Mode and its "By Likes" Playback Ordering, through
+// The project's Repeat Mode and its Playback Ordering, through
 // the default filter chain (2026-12-16). Both were stored and sent by the
 // server, and shown in the Admin, but nothing here acted on them: every
 // project behaved as "stop", and "by_like" (the Admin's value) fell through
@@ -20,13 +20,14 @@ const LISTENING: IMixParams = {
   recordingRadius: 1000,
 };
 
-const assets = (likes: (number | undefined)[]): IAssetData[] =>
+const assets = (likes: (number | undefined)[], weights: number[] = []): IAssetData[] =>
   getRandomAssetData(likes.length).map((a, i) => ({
     ...a,
     id: i + 1,
     ...HERE,
     tag_ids: [],
     likes: likes[i],
+    weight: weights[i] ?? 50,
   }));
 
 /** Only what nextForTrack reads of a track. */
@@ -143,5 +144,42 @@ describe("By Likes", () => {
     const p = new AssetPool({ assets: list, mixParams: { ...LISTENING, ordering: "by_like" } });
     p.updateAssets(list.map((a) => (a.id === 1 ? { ...a, likes: 20 } : a)));
     expect(next(p, track())).toBe(1);
+  });
+});
+
+// As in the app: the pool is made with the mixer, before the project's
+// settings arrive; its Playback Ordering comes later (Mixer.updateParams).
+describe("Playback Ordering arriving after the pool is made", () => {
+  it("By Weight plays the highest weight first", () => {
+    const p = new AssetPool({ assets: assets([0, 0, 0], [10, 90, 50]), mixParams: { ...LISTENING } });
+    p.setOrdering("by_weight");
+    const t = track();
+    expect([next(p, t), next(p, t), next(p, t)]).toEqual([2, 3, 1]);
+  });
+
+  it("By Likes plays the most liked first", () => {
+    const p = new AssetPool({ assets: assets([1, 5, 3]), mixParams: { ...LISTENING } });
+    p.setOrdering("by_like");
+    const t = track();
+    expect([next(p, t), next(p, t), next(p, t)]).toEqual([2, 3, 1]);
+  });
+
+  it("follows a weight edited during the session", () => {
+    const list = assets([0, 0, 0], [10, 90, 50]);
+    const p = new AssetPool({ assets: list, mixParams: { ...LISTENING } });
+    p.setOrdering("by_weight");
+    p.updateAssets(list.map((a) => (a.id === 1 ? { ...a, weight: 100 } : a)));
+    expect(next(p, track())).toBe(1);
+  });
+
+  it("sort methods given to the pool win over the project's ordering", () => {
+    const p = new AssetPool({
+      assets: assets([0, 0, 0], [10, 90, 50]),
+      mixParams: { ...LISTENING },
+      sortMethods: ["by_likes"],
+    });
+    const before = p.assets.map((a) => a.id);
+    p.setOrdering("by_weight");
+    expect(p.assets.map((a) => a.id)).toEqual(before);
   });
 });

@@ -69,6 +69,12 @@ describe("Mixer", () => {
     expect(mixer.speakerEngine).toBeInstanceOf(SpeakerEngine);
   });
 
+  // The project's settings arrive after the pool is made (2026-12-16).
+  it("passes the project's Playback Ordering on to the pool", () => {
+    mixer.updateParams({ ordering: "by_weight" });
+    expect(mixer.assetPool.setOrdering).toHaveBeenCalledWith("by_weight");
+  });
+
   it("should update parameters", () => {
     const newLocation = { latitude: 15, longitude: 25 };
     mixer.updateParams({ listenerLocation: newLocation });
