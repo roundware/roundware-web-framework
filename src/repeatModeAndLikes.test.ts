@@ -38,7 +38,7 @@ const track = (repeatRecordings = false) =>
 const play = (asset?: IDecoratedAsset) => {
   if (!asset) return undefined;
   asset.playCount++;
-  asset.lastListenTime = new Date();
+  asset.lastListenTime = Date.now();
   return asset.id;
 };
 
