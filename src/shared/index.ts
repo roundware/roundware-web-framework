@@ -8,6 +8,7 @@ export * from './configDefaults';
 export * from './configTypes';
 export * from './flows';
 export * from './listening';
+export * from './mapStyle';
 export * from './mergeConfig';
 export * from './serverConfig';
 export * from './speakerMode';
